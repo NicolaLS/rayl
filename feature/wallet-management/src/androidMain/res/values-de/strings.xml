@@ -16,9 +16,12 @@
     <string name="wallet_cards_rename">Karte umbenennen</string>
     <string name="wallet_cards_save">Sichern</string>
     <string name="wallet_cards_recovery_phrase">Wiederherstellungsphrase</string>
-    <string name="wallet_cards_recovery_phrase_body">Diese Wörter öffnen deine Pocket in jeder Spark-Wallet. Halte sie geheim.</string>
+    <string name="wallet_cards_recovery_phrase_body">Schreibe diese Wörter in der richtigen Reihenfolge auf und halte sie geheim. Jeder mit diesen Wörtern kann deine Wallet öffnen und das Guthaben ausgeben.</string>
+    <string name="wallet_cards_recovery_phrase_hidden">Stelle sicher, dass niemand auf deinen Bildschirm schaut.</string>
+    <string name="wallet_cards_reveal_phrase">Phrase anzeigen</string>
+    <string name="wallet_cards_hide_phrase">Ausblenden</string>
     <string name="wallet_cards_copy">Kopieren</string>
-    <string name="wallet_cards_done">Fertig</string>
+    <string name="wallet_cards_copied">Kopiert</string>
     <string name="wallet_cards_wallets">Wallets</string>
     <string name="wallet_cards_active">Aktiv</string>
     <string name="wallet_cards_balance">Guthaben</string>

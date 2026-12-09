@@ -16,9 +16,12 @@
     <string name="wallet_cards_rename">Renombrar tarjeta</string>
     <string name="wallet_cards_save">Guardar</string>
     <string name="wallet_cards_recovery_phrase">Frase de recuperación</string>
-    <string name="wallet_cards_recovery_phrase_body">Estas palabras abren tu pocket en cualquier billetera Spark. Mantenlas en privado.</string>
+    <string name="wallet_cards_recovery_phrase_body">Anota estas palabras en orden y mantenlas en privado. Cualquiera que las tenga puede abrir tu billetera y gastar sus fondos.</string>
+    <string name="wallet_cards_recovery_phrase_hidden">Asegúrate de que nadie esté mirando tu pantalla.</string>
+    <string name="wallet_cards_reveal_phrase">Mostrar frase</string>
+    <string name="wallet_cards_hide_phrase">Ocultar</string>
     <string name="wallet_cards_copy">Copiar</string>
-    <string name="wallet_cards_done">Listo</string>
+    <string name="wallet_cards_copied">Copiado</string>
     <string name="wallet_cards_wallets">Billeteras</string>
     <string name="wallet_cards_active">Activa</string>
     <string name="wallet_cards_balance">Saldo</string>

@@ -212,7 +212,11 @@ private struct NativeWalletCardPage: View {
                                 phrase: recoveryPhrase,
                                 title: snapshot.recoveryPhraseTitle,
                                 message: snapshot.recoveryPhraseBody,
-                                copyTitle: snapshot.copyTitle
+                                hiddenMessage: snapshot.recoveryPhraseHidden,
+                                revealTitle: snapshot.revealPhraseTitle,
+                                hideTitle: snapshot.hidePhraseTitle,
+                                copyTitle: snapshot.copyTitle,
+                                copiedTitle: snapshot.copiedTitle
                             )
                         } label: {
                             Label(snapshot.recoveryPhraseTitle, systemImage: "key")
@@ -360,32 +364,167 @@ private struct NativeWalletCardMark: View {
     }
 }
 
-/// The words of a wallet whose only backup they are.
+/// The 12-word recovery phrase of a wallet whose only backup they are. Hidden by default,
+/// auto-hidden whenever the app leaves the active state, and marked privacy-sensitive.
 private struct NativeRecoveryPhraseView: View {
     let phrase: String
     let title: String
     let message: String
+    let hiddenMessage: String
+    let revealTitle: String
+    let hideTitle: String
     let copyTitle: String
+    let copiedTitle: String
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var revealed = false
+    @State private var copied = false
+    @State private var resetCopiedTask: Task<Void, Never>?
+
+    private var words: [String] {
+        phrase.split(whereSeparator: \.isWhitespace).map(String.init)
+    }
+
+    private let columns = [
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+    ]
 
     var body: some View {
-        List {
-            Section {
-                Text(phrase)
-                    .font(.body.monospaced())
-                    .privacySensitive()
-                    .accessibilityIdentifier("rayl_recovery_phrase_words")
-                Button(copyTitle) {
-                    // Local only, so the words never reach other devices through Handoff.
-                    UIPasteboard.general.setItems(
-                        [[UIPasteboard.typeAutomatic: phrase]],
-                        options: [.localOnly: true]
-                    )
-                }
-            } footer: {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
                 Text(message)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+
+                if !revealed {
+                    hiddenCard
+                } else {
+                    wordsGrid
+                    actionButtons
+                }
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
+        .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                revealed = false
+            }
+        }
+        .onDisappear {
+            revealed = false
+            resetCopiedTask?.cancel()
+        }
+    }
+
+    private var hiddenCard: some View {
+        VStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .fill(Color(uiColor: .systemGroupedBackground))
+                    .frame(width: 48, height: 48)
+                Image(systemName: "eye.slash")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityHidden(true)
+
+            Text(hiddenMessage)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+
+            Button {
+                revealed = true
+            } label: {
+                Label(revealTitle, systemImage: "eye")
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.regular)
+            .accessibilityIdentifier("wallet_card_reveal_phrase")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 32)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
+        )
+    }
+
+    private var wordsGrid: some View {
+        LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(Array(words.enumerated()), id: \.offset) { index, word in
+                HStack(spacing: 10) {
+                    Text("\(index + 1)")
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 20, alignment: .trailing)
+                    Text(word)
+                        .font(.body.monospaced().weight(.medium))
+                        .foregroundStyle(.primary)
+                        .minimumScaleFactor(0.8)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                )
+            }
+        }
+        .privacySensitive()
+        .accessibilityIdentifier("rayl_recovery_phrase_words")
+    }
+
+    private var actionButtons: some View {
+        HStack(spacing: 12) {
+            Button {
+                revealed = false
+            } label: {
+                Label(hideTitle, systemImage: "eye.slash")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .accessibilityIdentifier("wallet_card_reveal_phrase")
+
+            Button {
+                copyPhrase()
+            } label: {
+                Label(
+                    copied ? copiedTitle : copyTitle,
+                    systemImage: copied ? "checkmark" : "doc.on.doc"
+                )
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+        }
+    }
+
+    private func copyPhrase() {
+        // Local only with a 60-second expiry so the words never sync via Handoff or linger.
+        UIPasteboard.general.setItems(
+            [[UIPasteboard.typeAutomatic: phrase]],
+            options: [
+                .localOnly: true,
+                .expirationDate: Date().addingTimeInterval(60),
+            ]
+        )
+        copied = true
+        resetCopiedTask?.cancel()
+        resetCopiedTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled {
+                copied = false
+            }
+        }
     }
 }

@@ -15,37 +15,50 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.CurrencyBitcoin
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -55,13 +68,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationEventHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import kotlinx.coroutines.delay
 import xyz.lilsus.raylsuite.core.ui.components.AppSettingsRow
 import xyz.lilsus.raylsuite.core.ui.components.AppSettingsRowDefaults
 import xyz.lilsus.raylsuite.core.ui.components.AppSettingsSection
@@ -69,7 +88,6 @@ import xyz.lilsus.raylsuite.core.ui.components.BackIconButton
 import xyz.lilsus.raylsuite.core.ui.components.RaylMark
 import xyz.lilsus.raylsuite.core.ui.format.rememberAmountFormatter
 import xyz.lilsus.raylsuite.core.ui.platform.ScreenCaptureProtection
-import xyz.lilsus.raylsuite.core.ui.platform.secureDialogFlagPolicy
 
 /** The host's marks for each provider (`rayl` for the pocket), by [WalletCard.provider]. */
 val LocalWalletCardIcons = staticCompositionLocalOf<Map<String, Int>> { emptyMap() }
@@ -105,11 +123,15 @@ fun WalletCardsSettings(
         isForwardEnabled = false,
         isBackEnabled = destination != null,
         onBackCompleted = {
-            destination = if (destination == LIST || destination == null) null else LIST
+            destination = when (destination) {
+                RECOVERY_PHRASE -> DETAILS
+                ADD -> LIST
+                else -> null
+            }
         }
     )
     val toList = { destination = LIST }
-    when (val current = destination) {
+    when (destination) {
         null -> settings {
             WalletBlock(
                 cards = cards,
@@ -134,12 +156,19 @@ fun WalletCardsSettings(
             onAdd = { onChange(WalletCardChange.Add(it)) }
         )
 
+        RECOVERY_PHRASE -> RecoveryPhraseScreen(
+            host = host,
+            cardId = cards.paying.id,
+            onBack = { destination = DETAILS }
+        )
+
         else -> WalletCardPage(
             host = host,
             card = cards.paying,
             busy = busy,
             onBack = { destination = null },
             onRemovePaying = onRemovePaying,
+            onRecoveryPhrase = { destination = RECOVERY_PHRASE },
             payingContent = payingContent
         )
     }
@@ -291,13 +320,13 @@ private fun WalletCardPage(
     busy: Boolean,
     onBack: () -> Unit,
     onRemovePaying: () -> Unit,
+    onRecoveryPhrase: () -> Unit,
     payingContent: @Composable () -> Unit
 ) {
     var renaming by rememberSaveable(card.id) { mutableStateOf(false) }
-    var showsPhrase by rememberSaveable(card.id) { mutableStateOf(false) }
-    // Read only to know whether there is one; shown only when asked for.
-    val recoveryPhrase by produceState<String?>(null, card.id) {
-        value = host.recoveryPhrase(card.id)
+    // Read only to know whether there is one; shown on its own screen when asked for.
+    val hasRecoveryPhrase by produceState(false, card.id) {
+        value = host.recoveryPhrase(card.id) != null
     }
     Scaffold(
         topBar = {
@@ -350,13 +379,20 @@ private fun WalletCardPage(
             CardHeader(card = card, onRename = { renaming = true })
             Spacer(Modifier.height(16.dp))
             payingContent()
-            if (recoveryPhrase != null) {
+            if (hasRecoveryPhrase) {
                 AppSettingsRow(
                     title = stringResource(R.string.wallet_cards_recovery_phrase),
                     icon = Icons.Filled.Key,
                     testTag = "wallet_card_recovery_phrase",
-                    onClick = { showsPhrase = true }
-                )
+                    onClick = onRecoveryPhrase
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(AppSettingsRowDefaults.ChevronSize)
+                    )
+                }
             }
         }
     }
@@ -369,10 +405,6 @@ private fun WalletCardPage(
             },
             onDismiss = { renaming = false }
         )
-    }
-    val phrase = recoveryPhrase
-    if (showsPhrase && phrase != null) {
-        RecoveryPhraseDialog(phrase = phrase, onDismiss = { showsPhrase = false })
     }
 }
 
@@ -432,43 +464,240 @@ private fun RenameDialog(name: String, onRename: (String) -> Unit, onDismiss: ()
     )
 }
 
-/** The words of a wallet whose only backup they are. */
+/**
+ * Dedicated screen for viewing the pocket's 12-word recovery phrase. Protected with `FLAG_SECURE`
+ * in release builds, hidden by default, and hidden again automatically whenever the app pauses.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RecoveryPhraseDialog(phrase: String, onDismiss: () -> Unit) {
+private fun RecoveryPhraseScreen(host: WalletCardsHost, cardId: String, onBack: () -> Unit) {
     ScreenCaptureProtection()
+    val phrase by produceState<String?>(null, cardId) {
+        value = host.recoveryPhrase(cardId)
+    }
+    var revealed by remember(cardId) { mutableStateOf(false) }
+    var copied by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) revealed = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(COPIED_FEEDBACK_MILLIS)
+            copied = false
+        }
+    }
     val context = LocalContext.current
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(securePolicy = secureDialogFlagPolicy()),
-        title = { Text(stringResource(R.string.wallet_cards_recovery_phrase)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(R.string.wallet_cards_recovery_phrase_body))
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(R.string.wallet_cards_recovery_phrase)) },
+                navigationIcon = { BackIconButton(onClick = onBack) }
+            )
+        }
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .navigationBarsPadding()
+        ) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = 608.dp)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
                 Text(
-                    text = phrase,
+                    text = stringResource(R.string.wallet_cards_recovery_phrase_body),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.testTag("rayl_recovery_phrase_words")
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.wallet_cards_done)) }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    val clip = ClipData.newPlainText("Recovery phrase", phrase).apply {
-                        // Keeps the words out of the clipboard preview (Android 13+).
-                        description.extras = PersistableBundle().apply {
-                            putBoolean("android.content.extra.IS_SENSITIVE", true)
+                val loadedPhrase = phrase
+                if (loadedPhrase != null) {
+                    if (!revealed) {
+                        HiddenRecoveryPhraseCard(onReveal = { revealed = true })
+                    } else {
+                        val words = remember(loadedPhrase) {
+                            loadedPhrase.trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+                        }
+                        RecoveryPhraseWordGrid(words = words)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = { revealed = false },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("wallet_card_reveal_phrase")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.VisibilityOff,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.wallet_cards_hide_phrase))
+                            }
+                            FilledTonalButton(
+                                onClick = {
+                                    val clip = ClipData.newPlainText(
+                                        "Recovery phrase",
+                                        loadedPhrase
+                                    ).apply {
+                                        // Keeps the words out of the clipboard preview (Android 13+).
+                                        description.extras = PersistableBundle().apply {
+                                            putBoolean("android.content.extra.IS_SENSITIVE", true)
+                                        }
+                                    }
+                                    context.getSystemService(ClipboardManager::class.java)
+                                        ?.setPrimaryClip(clip)
+                                    copied = true
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (copied) {
+                                        Icons.Filled.Check
+                                    } else {
+                                        Icons.Filled.ContentCopy
+                                    },
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    stringResource(
+                                        if (copied) {
+                                            R.string.wallet_cards_copied
+                                        } else {
+                                            R.string.wallet_cards_copy
+                                        }
+                                    )
+                                )
+                            }
                         }
                     }
-                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
                 }
-            ) { Text(stringResource(R.string.wallet_cards_copy)) }
+            }
         }
-    )
+    }
+}
+
+@Composable
+private fun HiddenRecoveryPhraseCard(onReveal: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(MaterialTheme.colorScheme.surface, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.VisibilityOff,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(
+                text = stringResource(R.string.wallet_cards_recovery_phrase_hidden),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            Button(
+                onClick = onReveal,
+                modifier = Modifier.testTag("wallet_card_reveal_phrase")
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Visibility,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.wallet_cards_reveal_phrase))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecoveryPhraseWordGrid(words: List<String>) {
+    Column(
+        modifier = Modifier.fillMaxWidth().testTag("rayl_recovery_phrase_words"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        words.chunked(2).forEachIndexed { rowIndex, rowWords ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                rowWords.forEachIndexed { columnIndex, word ->
+                    val number = rowIndex * 2 + columnIndex + 1
+                    RecoveryPhraseWordTile(
+                        number = number,
+                        word = word,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (rowWords.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecoveryPhraseWordTile(number: Int, word: String, modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = number.toString(),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = FontFamily.Monospace
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.widthIn(min = 22.dp)
+            )
+            Text(
+                text = word,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
 }
 
 @Composable
@@ -582,5 +811,7 @@ private const val DISABLED_ALPHA = 0.38f
 private const val LIST = "list"
 private const val ADD = "add"
 private const val DETAILS = "details"
+private const val RECOVERY_PHRASE = "recovery_phrase"
+private const val COPIED_FEEDBACK_MILLIS = 2_000L
 
 private data class CardsNavigationInfo(val destination: String?) : NavigationEventInfo()

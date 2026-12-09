@@ -50,7 +50,11 @@ data class NativeWalletCardsSnapshot(
     val cancelTitle: String,
     val recoveryPhraseTitle: String,
     val recoveryPhraseBody: String,
+    val recoveryPhraseHidden: String,
+    val revealPhraseTitle: String,
+    val hidePhraseTitle: String,
     val copyTitle: String,
+    val copiedTitle: String,
     /** Why the paying wallet cannot change right now, e.g. a payment is being submitted. */
     val busyMessage: String,
     val isBusy: Boolean
@@ -156,7 +160,11 @@ class NativeWalletCardsController(
             cancelTitle = text("settings_manage_wallet_cancel"),
             recoveryPhraseTitle = text("wallet_cards_recovery_phrase"),
             recoveryPhraseBody = text("wallet_cards_recovery_phrase_body"),
+            recoveryPhraseHidden = text("wallet_cards_recovery_phrase_hidden"),
+            revealPhraseTitle = text("wallet_cards_reveal_phrase"),
+            hidePhraseTitle = text("wallet_cards_hide_phrase"),
             copyTitle = text("wallet_cards_copy"),
+            copiedTitle = text("wallet_cards_copied"),
             busyMessage = text("wallet_removal_payment_active"),
             isBusy = isBusy
         )
