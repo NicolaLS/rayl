@@ -1,9 +1,10 @@
 # Rayl Terms of Use
 
-Last updated: November 12, 2026
+Last updated: December 9, 2026
 
-These terms govern your use of **Rayl** for Android and iOS, maintained by
-**Bitcoin Coast** ("we" or "the maintainer"). For questions, contact
+These terms govern your use of **Rayl** for Android and iOS, published by
+**ALN S.A. de C.V.** (El Salvador) and developed by **Nicola Susca**
+(together, "we" or "the maintainers"). For questions, contact
 [rayl@nicolasusca.com](mailto:rayl@nicolasusca.com). By using Rayl, you
 agree to these terms. Data handling is described in the
 [Privacy Policy](privacy.md).
@@ -15,11 +16,11 @@ with a built-in self-custodial wallet ("Rayl's wallet"), and you can instead
 connect a wallet you already have, such as a Blink account, a Nostr Wallet
 Connect (NWC) wallet, or a Spark wallet.
 
-- Only you control your funds. The maintainer does not hold or custody funds,
-  cannot access, freeze, reverse, or recover them, and has no Rayl account for
+- Only you control your funds. We do not hold or custody funds,
+  cannot access, freeze, reverse, or recover them, and have no Rayl account for
   you.
-- The maintainer is not a bank, payment intermediary, exchange, or money
-  transmitter, and does not provide financial, tax, or legal advice.
+- We are not a bank, payment intermediary, exchange, or money
+  transmitter, and do not provide financial, tax, or legal advice.
 - Breez, the Spark network and its operators, your wallet provider, Nostr
   relays, password managers, Lightning-address and LNURL services, and network
   operators are independent services governed by their own terms. Rayl depends
@@ -30,13 +31,16 @@ Connect (NWC) wallet, or a Spark wallet.
 
 Rayl's wallet is created on the Spark network through the Breez SDK when you
 set it up. Its key is derived from a passkey stored in your password manager.
+Passkey login uses Breez's shared passkey domain (`keys.breez.technology`) and
+Nostr relays to list wallet account labels, which are independent services
+outside our control.
 
 - **Your passkey is the only backup of Rayl's wallet.** Rayl never shows or
   exports the key and has no recovery phrase. If you lose your passkey (for
   example, you delete it, or your password manager doesn't keep or sync it) and
   the copy on your device is gone as well (for example, after deleting the
   app, changing phones, or losing the device), your funds are lost for good.
-  The maintainer cannot recover them.
+  We cannot recover them.
 - Keep the passkey in a password manager you trust and back up, and don't delete
   it while the wallet holds funds.
 - Anyone who can use your passkey, including through other apps that use Breez
@@ -48,8 +52,11 @@ set it up. Its key is derived from a passkey stored in your password manager.
   funds for good, unless you have kept the recovery phrase that Rayl's
   Settings show for such a wallet. Anyone who has that phrase can spend the
   funds.
-- Spark is new technology run by independent operators who take part in every
-  transfer. It may have defects, and its operators or Breez may be unavailable.
+- Spark is new technology run by independent operators (including Lightspark)
+  who take part in every transfer, and is governed by Spark's own terms. It may
+  have defects, and its operators or Breez may be unavailable; recovering funds
+  in that event may require external recovery tools or an on-chain unilateral
+  exit, which incurs Bitcoin network fees and is outside our control.
 - Keep only amounts you are prepared to lose and plan to spend.
 
 ## External wallets
@@ -93,15 +100,23 @@ services through Rayl.
 
 To the maximum extent permitted by applicable law, Rayl is provided "AS IS" and
 "AS AVAILABLE", without warranties of any kind, whether express, implied, or
-statutory. You use Rayl at your own risk. The maintainer is not liable for any
-loss or damages arising from your use of Rayl, including lost funds, a lost or
-deleted passkey, software defects, unavailable or faulty third-party services
-(such as Breez, Spark, or your wallet provider), exchange-rate estimates,
-incorrect payment details, or unauthorized access to your device, passkey, or
-credentials.
+statutory. You use Rayl at your own risk. Neither ALN S.A. de C.V. nor Nicola
+Susca is liable for any loss or damages arising from your use of Rayl, including
+lost funds, a lost or deleted passkey, software defects, unavailable or faulty
+third-party services (such as Breez, Spark, or your wallet provider),
+exchange-rate estimates, incorrect payment details, or unauthorized access to
+your device, passkey, or credentials.
 
 Nothing in these terms excludes or limits consumer rights, warranties, or
 liability that cannot be excluded or limited under applicable law.
+
+## Governing law
+
+These terms are governed by the laws of El Salvador, without regard to
+conflict-of-law principles. Any dispute arising out of or relating to these
+terms or Rayl is subject to the exclusive jurisdiction of the competent courts
+of El Salvador, except where mandatory consumer-protection laws in your
+jurisdiction require otherwise.
 
 ## Changes
 
