@@ -56,29 +56,22 @@ erasure does not create a new wallet or move funds.
 
 ## The Rayl pocket
 
-The pocket holds funds in an app-owned wallet rather than a connection to an
-external wallet. Breez passkey login derives its key from a passkey during
-Rayl's wallet onboarding, so the passkey is the pocket's only backup and that
-key is never entered, shown, or exported.
+The pocket holds funds in an app-owned Spark wallet rather than a connection to
+an external wallet. During Rayl's wallet onboarding, Rayl generates a 12-word
+recovery phrase on the device and stores it in device-only platform storage
+(Android Keystore outside Auto Backup, or device-only iOS Keychain) so launches
+and payments never prompt.
 
-Rayl generates a key on the device instead when the device has no passkey
-support, or whenever the user chooses to continue without a passkey during
-onboarding. Where the device supports passkeys, onboarding offers continuing
-without one alongside passkey setup from the start, including after a passkey
-attempt fails or is cancelled. The device then holds the only copy of the
-key. Rayl neither backs it up nor asks the user to; Settings shows its recovery
-phrase, which a Spark card or any other Spark wallet can import. Onboarding
-only ever creates or opens the pocket: the key is never entered into the
-pocket, and a stored key keeps its origin for as long as it exists.
+The device holds the only copy of the key. Rayl neither backs it up nor prompts
+the user to; Settings show its recovery phrase, which a Spark card or any other
+Spark wallet can import. Onboarding only ever creates or opens the pocket: a
+key is never entered into the pocket.
 
-The device keeps a copy of the derived key so launches and payments never
-prompt. The copy is stored before the pocket first connects, and a key that
-exists but cannot be read is never replaced silently. Paying with a card stops
-the pocket session without erasing the key copy or pocket data; startup cleanup
-does not erase them either, and paying with the pocket again restores the same
-pocket. Only an explicit user action erases the copy, after which the pocket is
-set up again: a debug-build action, or, in any build, setting Rayl's wallet up
-again from its passkey when its copy exists but cannot be read. A key generated
-without a passkey has no other copy, so users are offered to erase it only when
-this device can no longer read it, after a confirmation, to start a new pocket;
-the old pocket then opens only with its recovery phrase.
+The key is stored before the pocket first connects, and a key that exists but
+cannot be read is never replaced silently. Paying with a card stops the pocket
+session without erasing the key or pocket data; startup cleanup does not erase
+them either, and paying with the pocket again restores the same pocket. Only an
+explicit user action erases the key, after which a new pocket is set up: a
+debug-build action, or, in any build, starting a new pocket after a
+confirmation when this device can no longer read the stored key; the old pocket
+then opens only with its recovery phrase.

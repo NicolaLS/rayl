@@ -9,8 +9,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import xyz.lilsus.rayl.providers.rayl.integration.pocket.PocketStatus
-import xyz.lilsus.rayl.providers.rayl.integration.pocket.RaylPasskeyAuthenticator
-import xyz.lilsus.rayl.providers.rayl.integration.pocket.createIosPocketSetup
 import xyz.lilsus.rayl.providers.rayl.integration.pocket.createIosRaylPocket
 import xyz.lilsus.rayl.providers.rayl.integration.pocket.readIosPocketRecoveryPhrase
 import xyz.lilsus.raylsuite.core.settings.createAppSettings
@@ -48,8 +46,6 @@ class RaylIosExperience(
     configuration: RaylExperienceConfiguration,
     environment: RaylEnvironment,
     breezApiKey: String?,
-    /** The device's passkeys, or `null` for the stand-in passkey of automated builds. */
-    passkeys: RaylPasskeyAuthenticator?,
     debugTools: Boolean,
     private val cards: WalletCardsHost
 ) {
@@ -59,7 +55,6 @@ class RaylIosExperience(
         configuration = configuration,
         debugTools = debugTools,
         pocket = RaylEarlyStart.take { createIosRaylPocket(environment.pocketConfig(breezApiKey)) },
-        createSetup = { createIosPocketSetup(environment.pocketConfig(breezApiKey), it, passkeys) },
         haptics = createHapticFeedbackManager()
     )
 

@@ -13,7 +13,6 @@ import xyz.lilsus.rayl.providers.blink.BlinkIosExperience
 import xyz.lilsus.rayl.providers.nwc.NwcIosExperience
 import xyz.lilsus.rayl.providers.rayl.RaylEnvironment
 import xyz.lilsus.rayl.providers.rayl.RaylIosExperience
-import xyz.lilsus.rayl.providers.rayl.integration.pocket.RaylPasskeyAuthenticator
 import xyz.lilsus.rayl.providers.rayl.raylRecoveryPhrase
 import xyz.lilsus.rayl.providers.rayl.startRaylPocketEarly
 import xyz.lilsus.rayl.providers.spark.SparkAppHost
@@ -100,16 +99,8 @@ object RaylIosApp {
         }
     }
 
-    /**
-     * [passkeys] is the Swift passkey bridge, or `null` for the stand-in passkey of automated
-     * builds; [debugTools] marks a debug build.
-     */
-    fun configureSpark(
-        environment: SparkEnvironment,
-        breezApiKey: String?,
-        passkeys: RaylPasskeyAuthenticator?,
-        debugTools: Boolean
-    ) {
+    /** Configures the Spark environment; [debugTools] marks a debug build. */
+    fun configureSpark(environment: SparkEnvironment, breezApiKey: String?, debugTools: Boolean) {
         check(spark == null && rayl == null) { "Configure Spark before mounting its experience" }
         pocketEnvironment = environment.toRaylEnvironment()
         sparkHostFactory = { mode, storage ->
@@ -120,7 +111,6 @@ object RaylIosApp {
                 RAYL_POCKET,
                 environment.toRaylEnvironment(),
                 breezApiKey,
-                passkeys,
                 debugTools,
                 cards
             )

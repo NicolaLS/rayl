@@ -39,9 +39,6 @@ fun AgreementScreen(
     modifier: Modifier = Modifier,
     isWorking: Boolean = false,
     message: String? = null,
-    /** A second way to continue, shown under the primary one. */
-    secondaryAction: String? = null,
-    onSecondaryAction: () -> Unit = {},
     privacyPolicyUrl: String? = null,
     termsUrl: String? = null
 ) {
@@ -110,15 +107,6 @@ fun AgreementScreen(
                     isWorking = isWorking,
                     modifier = Modifier.testTag(OnboardingTestTags.AGREEMENT_CONTINUE)
                 )
-                secondaryAction?.let {
-                    TextButton(
-                        onClick = onSecondaryAction,
-                        enabled = hasAgreed && !isWorking,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(OnboardingTestTags.AGREEMENT_SECONDARY)
-                    ) { Text(it) }
-                }
                 if (privacyPolicyUrl != null || termsUrl != null) {
                     val uriHandler = LocalUriHandler.current
                     Row(

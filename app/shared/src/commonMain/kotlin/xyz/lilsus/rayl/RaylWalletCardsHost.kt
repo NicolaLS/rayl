@@ -20,7 +20,7 @@ internal class RaylWalletCardsHost(
     scope: CoroutineScope,
     private val provider: (ExternalWallet) -> WalletCardProvider,
     private val clearCard: suspend (RaylCard) -> Boolean,
-    /** The pocket's recovery phrase, which only a pocket set up without a passkey has. */
+    /** The pocket's recovery phrase, readable without mounting the pocket. */
     private val pocketRecoveryPhrase: suspend () -> String?,
     private val beforeChange: () -> Unit = {}
 ) : WalletCardsHost {

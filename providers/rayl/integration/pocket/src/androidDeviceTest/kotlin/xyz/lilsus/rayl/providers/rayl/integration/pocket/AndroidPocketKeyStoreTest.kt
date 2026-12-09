@@ -45,16 +45,6 @@ class AndroidPocketKeyStoreTest {
     }
 
     @Test
-    fun aKeyGeneratedWithoutAPasskeyIsReadBackAsOne() = runTest {
-        // Its phrase is the only backup, shown in Settings: a restart must not hide it.
-        assertTrue(store().add(PocketKey(PHRASE, withoutPasskey = true)))
-
-        val loaded = assertIs<PocketKeyLoad.Present>(store().load())
-        assertEquals(PHRASE, loaded.key.phrase)
-        assertTrue(loaded.key.withoutPasskey)
-    }
-
-    @Test
     fun anExistingKeyIsNeverReplaced() = runTest {
         store().add(PocketKey(PHRASE))
 
@@ -64,8 +54,8 @@ class AndroidPocketKeyStoreTest {
 
     @Test
     fun aKeyWhoseKeystoreEntryIsGoneIsUnreadableNotAbsent() = runTest {
-        // E.g. the Keystore was reset: the copy exists but can't be read. "Absent" would let the
-        // passkey set up the wallet over it silently; "unavailable" keeps it and offers recovery.
+        // E.g. the Keystore was reset: the copy exists but can't be read. "Absent" would let
+        // onboarding replace it silently; "unavailable" keeps it and offers recovery.
         store().add(PocketKey(PHRASE))
         keyStore().deleteEntry(alias)
 

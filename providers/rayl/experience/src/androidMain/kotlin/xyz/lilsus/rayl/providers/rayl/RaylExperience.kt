@@ -1,9 +1,7 @@
 package xyz.lilsus.rayl.providers.rayl
 
-import android.app.Activity
 import android.content.Context
 import android.util.Log
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,12 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.lang.ref.WeakReference
 import kotlin.random.Random
 import kotlinx.coroutines.flow.filterNotNull
 import xyz.lilsus.rayl.providers.rayl.experience.R
 import xyz.lilsus.rayl.providers.rayl.integration.pocket.PocketStatus
-import xyz.lilsus.rayl.providers.rayl.integration.pocket.createAndroidPocketSetup
 import xyz.lilsus.rayl.providers.rayl.integration.pocket.createAndroidRaylPocket
 import xyz.lilsus.rayl.providers.rayl.integration.pocket.readAndroidPocketRecoveryPhrase
 import xyz.lilsus.raylsuite.core.model.ThemePreference
@@ -45,16 +41,15 @@ import xyz.lilsus.raylsuite.feature.walletmanagement.WalletCardsHost
 
 /**
  * The Compose host of Rayl's built-in wallet on Android. It needs no credentials: mounting it
- * starts the pocket, and its onboarding sets up the pocket key, from a passkey where one can
- * derive it. A change of [cards] is applied once the pocket session has closed, so the host can
- * mount that wallet; [onErased] runs after a debug build erased the pocket.
+ * starts the pocket, and its onboarding generates the pocket key on this device. A change of
+ * [cards] is applied once the pocket session has closed, so the host can mount that wallet;
+ * [onErased] runs after the pocket is erased.
  */
 @Composable
 fun RaylExperience(
     configuration: RaylExperienceConfiguration,
     environment: RaylEnvironment,
     breezApiKey: String?,
-    passkeys: RaylPasskeys,
     debugTools: Boolean,
     cards: WalletCardsHost,
     onErased: () -> Unit,
@@ -63,8 +58,6 @@ fun RaylExperience(
     val appSettings = rememberAppSettings(configuration.preferencesName)
     val haptics = rememberHapticFeedbackManager()
     val context = LocalContext.current.applicationContext
-    // Before the runtime: its onboarding checks passkey support with this activity right away.
-    RaylPasskeyActivity.Track()
     val runtimeKey = rememberSaveable { "rayl-" + Random.nextLong() }
     val runtime = rememberRetainedInstance(
         key = runtimeKey,
@@ -75,15 +68,6 @@ fun RaylExperience(
                 debugTools = debugTools,
                 pocket = RaylEarlyStart.take {
                     createAndroidRaylPocket(context, environment.pocketConfig(breezApiKey))
-                },
-                createSetup = { pocket ->
-                    createAndroidPocketSetup(
-                        context = context,
-                        config = environment.pocketConfig(breezApiKey),
-                        pocket = pocket,
-                        rpId = (passkeys as? RaylPasskeys.Platform)?.rpId,
-                        activity = RaylPasskeyActivity::get
-                    )
                 },
                 haptics = haptics,
                 onFundingInvoice = { invoice ->
@@ -172,22 +156,5 @@ suspend fun raylRecoveryPhrase(context: Context, environment: RaylEnvironment): 
 fun startRaylPocketEarly(context: Context, environment: RaylEnvironment, breezApiKey: String?) {
     RaylEarlyStart.start {
         createAndroidRaylPocket(context.applicationContext, environment.pocketConfig(breezApiKey))
-    }
-}
-
-/**
- * The activity passkey prompts appear over. Credential Manager needs the resumed one, and the
- * runtime outlives activities across configuration changes.
- */
-private object RaylPasskeyActivity {
-    @Volatile private var current: WeakReference<Activity>? = null
-
-    fun get(): Activity? = current?.get()?.takeUnless { it.isFinishing || it.isDestroyed }
-
-    /** Remembers the composing activity; a remounted experience keeps using the same one. */
-    @Composable
-    fun Track() {
-        val activity = LocalActivity.current
-        if (activity != null && current?.get() !== activity) current = WeakReference(activity)
     }
 }

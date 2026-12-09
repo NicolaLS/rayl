@@ -14,27 +14,25 @@ internal sealed interface RaylExitTarget {
     /** The user chose another wallet: [id] is an encoded `WalletCardChange`. */
     data class Wallet(val id: String) : RaylExitTarget
 
-    /** The wallet's key copy was erased; the host mounts a new one. */
+    /** The wallet's key was erased; the host mounts a new one. */
     data object Erased : RaylExitTarget
 }
 
 /**
  * How Rayl's wallet is left (SPEC-wallet-lifecycle): closed for another wallet, keeping the key
- * copy and pocket data, or erased by an explicit action. Separate from [RaylRuntime] so these
- * rules can be tested without the runtime's platform clients.
+ * and pocket data, or erased by an explicit action. Separate from [RaylRuntime] so these rules
+ * can be tested without the runtime's platform clients.
  */
 internal class RaylWalletExit(
     private val scope: CoroutineScope,
-    /** A debug build: offers erasing the pocket's key copy, whichever network it uses. */
+    /** A debug build: offers erasing the pocket's key, whichever network it uses. */
     val canErase: Boolean,
     private val keyUnreadable: () -> Boolean,
-    /** The key was generated on this device, so no passkey could set the same wallet up again. */
-    private val withoutPasskey: () -> Boolean,
     /** True while leaving must wait, e.g. a payment is being submitted. */
     private val isBusy: () -> Boolean,
     private val stopSession: () -> Unit,
     private val closePocket: suspend () -> Unit,
-    /** Erases the key copy and pocket data; false if that failed. */
+    /** Erases the key and pocket data; false if that failed. */
     private val erasePocket: suspend () -> Boolean
 ) {
     /** Where the host goes once [state] is [RaylExit.Done]. */
@@ -51,26 +49,17 @@ internal class RaylWalletExit(
      */
     fun useWallet(walletId: String): Boolean = leave(RaylExitTarget.Wallet(walletId))
 
-    /** Debug builds only: deletes this device's wallet key and data, then sets the wallet up again. */
+    /** Debug builds only: deletes this device's wallet key and data, then sets up a new pocket. */
     fun erase() {
         if (canErase) leave(RaylExitTarget.Erased)
     }
 
     /**
-     * When this device can no longer read its key copy, deletes it and sets the wallet up again:
-     * the same passkey and account derive the same wallet. Never for a key generated without a
-     * passkey, whose only copy that would delete.
-     */
-    fun setUpAgain() {
-        if (keyUnreadable() && !withoutPasskey()) leave(RaylExitTarget.Erased)
-    }
-
-    /**
-     * When this device can no longer read a key generated without a passkey, deletes it so a new
-     * pocket is set up. The old one opens again only with its recovery phrase.
+     * When this device can no longer read the pocket's key, deletes it so a new pocket is set up.
+     * The old one opens again only with its recovery phrase.
      */
     fun startNewPocket() {
-        if (keyUnreadable() && withoutPasskey()) leave(RaylExitTarget.Erased)
+        if (keyUnreadable()) leave(RaylExitTarget.Erased)
     }
 
     fun retry() {

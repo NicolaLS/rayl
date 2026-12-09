@@ -22,36 +22,26 @@ Connect (NWC) wallet, or a Spark wallet.
 - We are not a bank, payment intermediary, exchange, or money
   transmitter, and do not provide financial, tax, or legal advice.
 - Breez, the Spark network and its operators, your wallet provider, Nostr
-  relays, password managers, Lightning-address and LNURL services, and network
+  relays, Lightning-address and LNURL services, and network
   operators are independent services governed by their own terms. Rayl depends
   on them to work, and they may be unavailable, delay payments, or change.
 - You are responsible for complying with the laws that apply to you.
 
-## Rayl's wallet and your passkey
+## Rayl's wallet and your recovery phrase
 
 Rayl's wallet is created on the Spark network through the Breez SDK when you
-set it up. Its key is derived from a passkey stored in your password manager.
-Passkey login uses Breez's shared passkey domain (`keys.breez.technology`) and
-Nostr relays to list wallet account labels, which are independent services
-outside our control.
+set it up. Its key is a 12-word recovery phrase generated on your device and
+stored only on that device.
 
-- **Your passkey is the only backup of Rayl's wallet.** Rayl never shows or
-  exports the key and has no recovery phrase. If you lose your passkey (for
-  example, you delete it, or your password manager doesn't keep or sync it) and
-  the copy on your device is gone as well (for example, after deleting the
-  app, changing phones, or losing the device), your funds are lost for good.
-  We cannot recover them.
-- Keep the passkey in a password manager you trust and back up, and don't delete
-  it while the wallet holds funds.
-- Anyone who can use your passkey, including through other apps that use Breez
-  passkey login, can open the wallet and spend its funds.
-- **Without a passkey, the wallet exists only on your device.** If you continue
-  without a passkey, or your device cannot use one, Rayl creates the key on the
-  device instead. Rayl does not back this key up. Deleting the
-  app, clearing its data, changing phones, or losing the device loses the
-  funds for good, unless you have kept the recovery phrase that Rayl's
-  Settings show for such a wallet. Anyone who has that phrase can spend the
-  funds.
+- **Rayl does not back up your wallet.** Your recovery phrase exists only on
+  your device unless you back it up yourself. You can view it anytime in
+  **Settings → Wallets → Rayl** and import it into any compatible Spark wallet.
+- **If you lose access without a backup, your funds are lost for good.**
+  Deleting the app, clearing its data, changing phones, or losing the device
+  loses the funds permanently unless you have kept your recovery phrase. We
+  cannot recover it or your funds.
+- **Keep your recovery phrase private.** Anyone who has your recovery phrase
+  can open the wallet and spend its funds.
 - Spark is new technology run by independent operators (including Lightspark)
   who take part in every transfer, and is governed by Spark's own terms. It may
   have defects, and its operators or Breez may be unavailable; recovering funds
@@ -102,10 +92,10 @@ To the maximum extent permitted by applicable law, Rayl is provided "AS IS" and
 "AS AVAILABLE", without warranties of any kind, whether express, implied, or
 statutory. You use Rayl at your own risk. Neither ALN S.A. de C.V. nor Nicola
 Susca is liable for any loss or damages arising from your use of Rayl, including
-lost funds, a lost or deleted passkey, software defects, unavailable or faulty
+lost funds, a lost recovery phrase, software defects, unavailable or faulty
 third-party services (such as Breez, Spark, or your wallet provider),
 exchange-rate estimates, incorrect payment details, or unauthorized access to
-your device, passkey, or credentials.
+your device, recovery phrase, or credentials.
 
 Nothing in these terms excludes or limits consumer rights, warranties, or
 liability that cannot be excluded or limited under applicable law.

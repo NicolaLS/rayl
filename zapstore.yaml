@@ -26,7 +26,7 @@ description: |
 
   ## A wallet that is yours
 
-  Rayl comes with its own self-custodial wallet, secured by a passkey. There is no recovery phrase to write down and no Rayl account: your passkey is your backup, so keep it safe. Add funds from any Lightning wallet.
+  Rayl comes with its own self-custodial wallet, ready to use right away with no account to create. View your recovery phrase anytime in Settings to back it up. Add funds from any Lightning wallet.
 
   Already have a wallet? Connect Blink, a Nostr Wallet Connect (NWC) wallet, or a Spark wallet instead, and pay with it the same way.
 

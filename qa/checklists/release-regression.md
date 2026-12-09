@@ -6,9 +6,7 @@ Draft for 1.1, 2026-11-02. Run once per release candidate on the App Live matrix
 in Linear before the run continues.
 
 Matrix: oldest supported Android and iOS; two Android makers; one low-end Android; the oldest
-iPhone that runs iOS 18.5 and a current iPhone. Passkey items (R) need a device whose password
-manager supports PRF; check once whether App Live devices can complete a passkey ceremony
-(PR-10), otherwise run R on the local Samsung and a real iPhone.
+iPhone that runs iOS 18.5 and a current iPhone.
 
 ## B. Build
 
@@ -22,21 +20,18 @@ manager supports PRF; check once whether App Live devices can complete a passkey
 
 | ID | Check | Expected |
 |---|---|---|
-| U1 | Fresh install | Welcome, terms, passkey setup; no saved connection; Rayl's wallet in use afterwards |
+| U1 | Fresh install | Welcome, terms; no saved connection; Rayl's wallet in use afterwards |
 | U2 | Upgrade 1.0 → 1.1 with Blink connected | Blink still connected without re-entering the key; Hub contacts, widgets, Auto Pay threshold and display currency kept; no Rayl onboarding shown |
 | U3 | Upgrade 1.0 → 1.1 with NWC connected | As U2 for NWC |
 | U4 | iOS: delete and reinstall after connecting Blink | Starts fresh, no saved connection (Keychain items cleared, L10) |
 
-## R. Rayl's wallet and passkeys
+## R. Rayl's wallet
 
 | ID | Check | Expected |
 |---|---|---|
-| R1 | New passkey | Wallet set up; relaunch opens without a passkey prompt |
-| R2 | Existing passkey with accounts | Accounts offered, including Rayl's own; choosing one opens it |
-| R3 | Password manager without PRF | Asked to use another password manager; nothing set up |
-| R4 | No passkey support | The terms say the balance is kept on this phone only; continuing creates the pocket without a passkey; Settings show its recovery phrase |
-| R5 | Pay with a card, then with Rayl again | Same pocket, same balance, no passkey prompt (P5, P7); the top of Settings always shows the active wallet and a balance row, everything below it stays the same |
-| R6 | Receive: add funds | The sheet shows the invoice QR and Copy invoice, and Open in wallet only when a wallet app is installed (Android asks which app every time); a payment to it is shown with the amount |
+| R1 | Fresh pocket setup | The terms say the wallet is kept on this phone only and can be backed up in Settings; continuing creates the pocket immediately; relaunch opens the same wallet; Settings show its 12-word recovery phrase |
+| R2 | Pay with a card, then with Rayl again | Same pocket, same balance (P5, P7); the top of Settings always shows the active wallet and a balance row, everything below it stays the same |
+| R3 | Receive: add funds | The sheet shows the invoice QR and Copy invoice, and Open in wallet only when a wallet app is installed (Android asks which app every time); a payment to it is shown with the amount |
 
 ## P. Paying (each wallet in use: Rayl, Blink, NWC, Spark)
 
@@ -62,7 +57,7 @@ manager supports PRF; check once whether App Live devices can complete a passkey
 | E1 | Add a Blink, NWC and Spark card (phrase word by word, paste) | Connected; relaunch restores the card that paid |
 | E2 | Cancel each setup | Back to the wallet that paid before; nothing saved |
 | E3 | Remove a card (paying and not paying), then add the same wallet again | Credentials must be entered again; the other cards still connect |
-| E5 | Add a Spark card with a wallet that is already a card, and one with the phrase of a pocket set up without a passkey | Not added; a notice names the wallet that already pays; nothing of the new card stays |
+| E5 | Add a Spark card with a wallet that is already a card, and one with the pocket's recovery phrase | Not added; a notice names the wallet that already pays; nothing of the new card stays |
 | E6 | Rename a card, relaunch | The new name stays; the card still connects |
 | E4 | Rotate the screen during setup (Android) | Setup keeps its state (L11) |
 | E5 | Spark: remove, re-import the same phrase | Same balance (L13) |
@@ -83,7 +78,7 @@ manager supports PRF; check once whether App Live devices can complete a passkey
 | L1 | German and Spanish | No English leftovers or truncation on main screens; amounts formatted per language |
 | L2 | Terms and privacy links | Open the documents updated for 1.1 (MOB-96, MOB-97) |
 | L3 | Store listing screenshots and text | Match 1.1 (MOB-98) |
-| L4 | Google Play Data safety and App Store privacy labels | Match the 1.1 privacy policy: financial info and payment history on the device, the passkey login, the services that receive data (MOB-96) |
+| L4 | Google Play Data safety and App Store privacy labels | Match the privacy policy: financial info and payment history on the device, the services that receive data |
 | L5 | Hub in light and in dark appearance, each widget kind | Light: white tiles with navy text, price change and errors readable, service marks outlined; dark: navy tiles with white text |
 | L6 | Hub: long press, drag and arrange | Long press lifts a widget with a menu (layouts, Edit widget, Edit Hub, Remove); a layout applies at once; moving on drags it, starts arranging, and the others make room; arranging shows "−", wiggle on iOS only, and Done (top right on iOS, bottom on Android); a tap opens a widget's settings; Android tiles fade out under the status bar; Add widget opens a sheet where Back steps back |
 | L7 | Settings on Android and iOS, light and dark | Wallet rows grouped as one block on top, then Payments, App and Privacy; confirmation, threshold, language, theme and switches change in place; only Currency and the wallet rows open screens |

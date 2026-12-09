@@ -31,7 +31,6 @@ import kotlinx.coroutines.launch
 import xyz.lilsus.rayl.providers.blink.BlinkExperience
 import xyz.lilsus.rayl.providers.nwc.NwcExperience
 import xyz.lilsus.rayl.providers.rayl.RaylExperience
-import xyz.lilsus.rayl.providers.rayl.RaylPasskeys
 import xyz.lilsus.rayl.providers.rayl.raylRecoveryPhrase
 import xyz.lilsus.rayl.providers.rayl.startRaylPocketEarly
 import xyz.lilsus.rayl.providers.spark.SparkEnvironment
@@ -51,7 +50,6 @@ import xyz.lilsus.raylsuite.feature.walletmanagement.WalletCardProvider
 @Composable
 fun App(
     sparkEnvironment: SparkEnvironment,
-    raylPasskeys: RaylPasskeys,
     /** A debug build, which offers development tools such as erasing Rayl's wallet. */
     debugTools: Boolean,
     breezApiKey: String? = null
@@ -138,7 +136,6 @@ fun App(
                             configuration = RAYL_POCKET,
                             environment = sparkEnvironment.toRaylEnvironment(),
                             breezApiKey = breezApiKey,
-                            passkeys = raylPasskeys,
                             debugTools = debugTools,
                             cards = cardsHost,
                             onErased = registry::restartPocket,

@@ -1,30 +1,12 @@
 package xyz.lilsus.rayl.providers.rayl.integration.pocket
 
 /**
- * The pocket's BIP-39 phrase, of which this device keeps a copy so launches and payments never
- * prompt. A passkey derives it during setup (see [PocketSetup]) and stays its backup, so that
- * phrase is never shown or exported. Only where no passkey can derive a key does Rayl generate
- * one ([withoutPasskey]); this device then holds the only copy, which the user can read.
+ * The pocket's 12-word BIP-39 recovery phrase, generated on this device and kept in device-only
+ * platform storage so launches and payments never prompt. Settings show it so the user can back
+ * it up or import it into another Spark wallet.
  */
-class PocketKey internal constructor(
-    internal val phrase: String,
-    internal val withoutPasskey: Boolean = false
-) {
-    /** The stored form. A passkey-derived key is the bare phrase, as it always was. */
-    internal fun stored(): String = if (withoutPasskey) WITHOUT_PASSKEY_PREFIX + phrase else phrase
-
+class PocketKey internal constructor(internal val phrase: String) {
     override fun toString(): String = "PocketKey(<redacted>)"
-
-    internal companion object {
-        // A phrase is lowercase words and spaces, so it never starts with this.
-        private const val WITHOUT_PASSKEY_PREFIX = "without-passkey:"
-
-        fun fromStored(stored: String): PocketKey = if (stored.startsWith(WITHOUT_PASSKEY_PREFIX)) {
-            PocketKey(stored.removePrefix(WITHOUT_PASSKEY_PREFIX), withoutPasskey = true)
-        } else {
-            PocketKey(stored)
-        }
-    }
 }
 
 internal sealed interface PocketKeyLoad {
@@ -37,9 +19,9 @@ internal sealed interface PocketKeyLoad {
     data object Unavailable : PocketKeyLoad
 }
 
-/** The phrase of a key generated without a passkey; a passkey-derived one is never shown. */
+/** The pocket's recovery phrase, or `null` when none is stored or readable. */
 internal suspend fun PocketKeyStore.recoveryPhrase(): String? =
-    (load() as? PocketKeyLoad.Present)?.key?.takeIf { it.withoutPasskey }?.phrase
+    (load() as? PocketKeyLoad.Present)?.key?.phrase
 
 internal interface PocketKeyStore {
     suspend fun load(): PocketKeyLoad

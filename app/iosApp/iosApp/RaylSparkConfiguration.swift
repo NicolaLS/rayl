@@ -22,19 +22,12 @@ func configureRaylSpark() {
         mode: usageData,
         appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
     )
-#if RAYL_E2E
-    // Simulators in automated runs cannot complete passkey ceremonies: use the stand-in passkey.
-    let passkeys: RaylPasskeyAuthenticator? = nil
-#else
-    let passkeys: RaylPasskeyAuthenticator? = RaylPasskeyBridge(rpId: passkeyRelyingParty())
-#endif
 #if RAYL_DEBUG && RAYL_PRODUCTION
 #error("Rayl environment conditions are contradictory")
 #elseif RAYL_DEBUG
     RaylIosApp.shared.configureSpark(
         environment: SparkEnvironment.debug,
         breezApiKey: nil,
-        passkeys: passkeys,
         debugTools: debugTools
     )
 #elseif RAYL_PRODUCTION
@@ -49,23 +42,9 @@ func configureRaylSpark() {
     RaylIosApp.shared.configureSpark(
         environment: SparkEnvironment.production,
         breezApiKey: breezApiKey,
-        passkeys: passkeys,
         debugTools: debugTools
     )
 #else
 #error("A Rayl environment compilation condition is required")
 #endif
-}
-
-/// The passkey relying party, `RAYL_PASSKEY_RP_ID` in the build configuration, which the
-/// entitlements name too (`webcredentials:`): Breez's shared one in Release builds and Rayl's own
-/// (www.nicolasusca.com, whose site lives in the nicolasusca.com repository) in debug builds.
-/// Changing it changes every user's wallet.
-private func passkeyRelyingParty() -> String {
-    let rpId = (Bundle.main.object(forInfoDictionaryKey: "RaylPasskeyRPID") as? String)?
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-    guard let rpId, !rpId.isEmpty else {
-        fatalError("Set RAYL_PASSKEY_RP_ID in the build configuration")
-    }
-    return rpId
 }

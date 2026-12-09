@@ -18,7 +18,7 @@ Organiza tu Hub según cómo pagas. Quédate con lo que usas. Deja fuera lo que 
 
 Una billetera que es tuya
 
-Rayl incluye su propia billetera de autocustodia, protegida por una passkey. Sin frase de recuperación que apuntar y sin cuenta de Rayl: tu passkey es tu copia de seguridad, así que guárdala bien. Añade fondos desde cualquier billetera Lightning.
+Rayl incluye su propia billetera de autocustodia, lista para usar al instante y sin cuenta que crear. Puedes ver tu frase de recuperación en cualquier momento en Ajustes para hacer una copia de seguridad. Añade fondos desde cualquier billetera Lightning.
 
 ¿Ya tienes una billetera? Conecta Blink, una billetera Nostr Wallet Connect (NWC) o una billetera Spark y paga con ella de la misma forma.
 

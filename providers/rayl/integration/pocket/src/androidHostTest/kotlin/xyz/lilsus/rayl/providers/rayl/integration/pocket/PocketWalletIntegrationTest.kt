@@ -118,9 +118,8 @@ class PocketWalletIntegrationTest {
 
     @Test
     fun aReinstalledAppFindsItsFundsWithTheSameKeyAndPays() = runBlocking<Unit> {
-        // PR-09: after a reinstall or on a new phone, the passkey gives the same key and the SDK
-        // starts with empty storage; the funds must be found again. Reinstalled within seconds of
-        // receiving, the new session sees them short for minutes, until Breez's reorganization
+        // PR-09: after a reinstall or when re-opening with the same key and empty SDK storage,
+        // the funds must be found again. Reinstalled within seconds of receiving, the new session sees them short for minutes, until Breez's reorganization
         // recovers (MOB-114); this test covers a reinstall after it ended.
         fund(300, awaitReorganization = true)
         pocket.disconnect()

@@ -38,7 +38,6 @@ open class MainActivity : AppCompatActivity() {
                 Box(Modifier.enableTestTagsAsResourceId()) {
                     App(
                         sparkEnvironment = configuration.environment,
-                        raylPasskeys = configuration.passkeys,
                         debugTools = BuildConfig.DEBUG,
                         breezApiKey = configuration.breezApiKey
                     )

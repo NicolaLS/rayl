@@ -34,8 +34,7 @@ enum class PocketStatus {
 
     /**
      * A key is stored but cannot be read. It is never replaced silently: retrying may still read
-     * it, and only the user's explicit choice erases it so the passkey sets the pocket up again.
-     * A key generated without a passkey has no other copy, so the user is never offered that.
+     * it, and only the user's explicit choice erases it to start a new pocket.
      */
     KeyUnreadable,
     Closed
@@ -45,10 +44,9 @@ enum class PocketStatus {
 data class PocketReceipt(val invoice: String, val amountSats: Long)
 
 /**
- * The Rayl pocket: an app-owned Spark wallet whose key is set up once ([install]), derived from a
- * passkey where one can, and kept by this device. Closing it only ends the session; the key and
- * funds survive until [erase].
- * See SPEC-wallet-lifecycle.
+ * The Rayl pocket: an app-owned Spark wallet whose key is generated once on this device ([install])
+ * and kept in device-only platform storage. Closing it only ends the session; the key and funds
+ * survive until [erase]. See SPEC-wallet-lifecycle.
  */
 class RaylPocket internal constructor(
     private val keys: PocketKeyStore,
@@ -116,10 +114,7 @@ class RaylPocket internal constructor(
     /** Whether a key is stored, even one that cannot be read right now. */
     suspend fun hasKey(): Boolean = keys.load() !is PocketKeyLoad.Absent
 
-    /**
-     * The phrase of a key generated without a passkey, which has no other backup. `null` for a
-     * passkey-derived key: its passkey is the backup, and that phrase is never shown.
-     */
+    /** The pocket's recovery phrase, or `null` when no readable key is stored. */
     suspend fun recoveryPhrase(): String? = keys.recoveryPhrase()
 
     /**
@@ -148,8 +143,8 @@ class RaylPocket internal constructor(
     }
 
     /**
-     * Closes the session and permanently deletes the key and local wallet data, so the passkey
-     * sets the pocket up again. Offered by debug builds, and to users only for [PocketStatus.KeyUnreadable].
+     * Closes the session and permanently deletes the key and local wallet data so onboarding
+     * creates a new pocket. Offered by debug builds, and to users only for [PocketStatus.KeyUnreadable].
      */
     suspend fun erase(): Boolean {
         close()

@@ -18,7 +18,7 @@ Richte deinen Hub so ein, wie du bezahlst. Behalte, was du nutzt. Lass weg, was 
 
 Eine Wallet, die dir gehört
 
-Rayl bringt eine eigene selbstverwahrte Wallet mit, gesichert durch einen Passkey. Keine Wiederherstellungsphrase zum Aufschreiben und kein Rayl-Konto: Dein Passkey ist dein Backup, also bewahre ihn gut auf. Lade Guthaben aus jeder Lightning-Wallet auf.
+Rayl bringt eine eigene selbstverwahrte Wallet mit, die sofort einsatzbereit ist – ganz ohne Konto. Deine Wiederherstellungsphrase kannst du jederzeit in den Einstellungen ansehen und sichern. Lade Guthaben aus jeder Lightning-Wallet auf.
 
 Du hast schon eine Wallet? Verbinde stattdessen Blink, eine Nostr-Wallet-Connect-Wallet (NWC) oder eine Spark-Wallet und bezahle damit genauso.
 

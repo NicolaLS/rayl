@@ -19,7 +19,7 @@ Related artifacts:
 **Product.** Rayl is a Lightning app for *paying*, not a general wallet. It should feel
 like a debit card or Apple Pay: you open it, scan, and it pays. There are two ways to pay:
 - **Rayl's built-in wallet (the "pocket").** An app-owned Spark wallet through the Breez
-  SDK, whose key is derived from a passkey. This is the default.
+  SDK, whose 12-word recovery phrase is generated on the device and viewable in Settings. This is the default.
 - **Cards:** any number of external wallets the user adds in Settings → Wallets: Blink
   (API key), NWC (connection URI), or Spark (recovery phrase), several of one provider
   included. Exactly one wallet pays at a time.
@@ -80,7 +80,7 @@ Example: the intended Auto Pay boundary (O-01).
 |---|---|
 | Payment input: QR, paste; BOLT11, LNURL-pay, Lightning address | `core/payment`, `core/camera`, `integration/lnurl` |
 | Shared payment flow: admission, amount entry, confirmation or Auto Pay, outcome, session history | `feature/payment-flow`, `feature/payment-ui`, `feature/payment-currency`, `feature/payment-settings` |
-| Rayl pocket: passkey onboarding, key storage, connect/sync, quote/pay/outcome, add funds, balance | `providers/rayl/**` |
+| Rayl pocket: onboarding, key storage, connect/sync, quote/pay/outcome, add funds, balance | `providers/rayl/**` |
 | External wallets: setup, restore, payment, removal | `providers/blink/**`, `providers/nwc/**`, `providers/spark/**` |
 | Cards and wallet lifecycle | `app/shared` (`RaylCards`), `feature/wallet-management`, provider storage cleanup, `core/settings` |
 | Hub: contacts, presets, payment hand-off | `feature/payment-hub` |
@@ -214,12 +214,12 @@ isn't.
 
    It covers every valid transition and the forbidden ones. A traceability table maps spec
    sentences to tests.
-5. **Pocket key suite** (PR-09, PR-10):
+5. **Pocket key suite** (PR-09, PR-26):
    - `PocketKeyStore` contract on each platform: add never replaces; an unreadable key
      stays unreadable and is never silently overwritten; deletion happens only on explicit
      action
-   - passkey setup partitions: PRF supported or not, cancelled, several accounts
-   - recovery: set it up again when the key is unreadable
+   - local key generation: valid unique 12-word BIP-39 phrases, shown in Settings
+   - recovery: starting a new pocket after confirmation when the key is unreadable
 6. **Input corpus** (PR-14). A golden file of real-world payment strings that
    `LightningInputParser` must classify correctly, run on every change. Add every string
    that failed or looked unusual (merchants, PoS terminals, LNURL services, other wallets'
@@ -290,7 +290,7 @@ failure followed by a retry.
 locale-specific number formats in amount entry and display.
 
 **Compatibility:** device-matrix runs on Browserless App Live (§7), covering OS minimums,
-OEM skins and camera stacks, passkey providers, and low-end hardware.
+OEM skins and camera stacks, and low-end hardware.
 
 **Accessibility (PR-23):** an exploratory pass on Scan, confirmation and onboarding before
 1.1; deeper work after 1.1.
@@ -375,8 +375,6 @@ Rules:
   have the same one (the amount keypad) and English text elsewhere; the German flow switches the
   language explicitly. New IDs are added on both platforms together, with the same name.
 - A flow that fails intermittently is fixed or removed within a week, never retried until green.
-- The E2E app's onboarding sets up Rayl's wallet on emulators and simulators without a passkey
-  prompt; real passkeys stay in the manual smoke checklist.
 - Flows and their helpers: `e2e/flows` (README lists them). Android runs nightly in CI; iOS runs
   locally before releases, except the Keychain flows, which also run nightly.
 
@@ -426,12 +424,10 @@ Rules:
   already found device-specific bugs. It is slow and manual, so it is used once per release
   candidate with the release checklist, not in automation.
 - **Matrix for each App Live run (proposal, D-05):**
-  - the oldest supported OS on each platform; passkeys need Android 9+ with Google Play
-    services, so check how Rayl behaves below that
+  - the oldest supported OS on each platform
   - at least two Android OEMs (different camera stacks and skins)
   - one low-end Android
   - the oldest iPhone that runs iOS 18.5, and a current iPhone
-  - whether App Live devices can complete real passkey flows (PR-10), to be checked once
 - **Local Samsung SM-G970F:** the lab reference device for performance benchmarks, and for
   quick checks.
 
@@ -503,9 +499,6 @@ onboard, and one small mainnet payment per shipped provider on each platform. De
 - *Entry:*
   - release branch cut with provider gating applied
   - PR gate and nightly green on that branch
-  - the release build uses the Breez passkey relying party (`keys.breez.technology`), and its
-    association files list the shipped app IDs and signing certificate, if the Rayl wallet
-    ships (PJ-05)
   - release notes list the changed areas
 - *Exit:*
   1. No open S1 or S2 defects. Open S3 defects reviewed and accepted by the stakeholder.
@@ -612,7 +605,7 @@ phase are small, independently mergeable slices.
   SPEC-wallet-lifecycle.
 - P2.2 Platform `PocketKeyStore` and credential-store tests (Android instrumented, iOS
   simulator).
-- P2.3 Passkey setup partitions and recovery paths.
+- P2.3 Local key generation and recovery paths.
 - P2.4 Secret-hygiene checks plus a decision on Android screen protection (O-05).
 - P2.5 Pocket threat-model session (QA + Nicola).
 
@@ -620,7 +613,7 @@ phase are small, independently mergeable slices.
 - P3.1 Release regression checklist, risk-based, about 45 minutes per platform. It also
   serves the App Live device runs.
 - P3.2 Exploratory charters: interruptions, real-world QR codes in the field,
-  passkey environments, locales, first-run experience.
+  locales, first-run experience.
 - P3.3 Nightly regtest SDK integration test (PR-19).
 - P3.4 Mainnet acceptance protocol plus budget (D-04).
 - P3.5 Static review of `distribution/` against the 1.1 scope (PR-21, O-04).
@@ -655,7 +648,7 @@ See [product-risks.md, project risks](product-risks.md#project-risks) (PJ-01 to 
 - D-00a The plan targets a release with **Rayl's wallet plus the external wallets**.
   `release/1.0` (in store review) builds only Blink and NWC. Its Spark sources are not
   included in the build. So this scope means **1.1**: `main` has Blink, NWC, Spark and the
-  built-in Rayl wallet. Its release builds use Breez's passkey relying party, registered on 2026-11-01 (PJ-05).
+  built-in Rayl wallet.
 - D-00b Top quality priorities: **money correctness** and **wallet/credential safety**.
 - D-03 **UI automation: decide later** (revisit after 1.1). Until then, system testing is manual, and
   automation targets the levels below the UI.
@@ -739,7 +732,7 @@ one needs a test or a product decision before it becomes a defect or is closed.
 | O-01 | The settings copy says "Above 10,000 sats", but `PaymentConfirmationPolicy` asks for confirmation at `amountSats >= thresholdSats`, i.e. also at exactly 10,000. The code errs on the safe side, but the copy and code disagree at the boundary. | PR-02 | Decided (D-06a): the code is right. Boundary pinned in `PaymentConfirmationPolicyTest`. The onboarding label "Auto-pay up to …" is wrong too; defect drafted ([1.1 status](releases/1.1/status.md)) |
 | O-02 | `SparkExperience` calls `resetPaymentSession()` when the wallet state becomes `NoWallet` or `ResetRequired`, without the `isSubmitting` guard that the Rayl and Blink exit paths use. `resetSession()` cancels the in-flight operation, so if that state change can happen during `settle`, the outcome could be neither shown nor recorded. | PR-04 | Check reachability; write a component test |
 | O-03 | Known FIXME in `App.kt`: on a Spark cold start, a payment deep link can be rejected as "connect to pay" before the asynchronous restore finishes. | PR-14, PR-17 | Resolved: deep links were removed (§3.1) |
-| O-04 | `terms.md` and `privacy.md` describe Rayl as a non-custodial client for external wallets only. They don't mention the built-in pocket, passkeys, the device-held key copy, or Breez. | PR-21 | Review before release; release exit criterion 6 |
+| O-04 | `terms.md` and `privacy.md` describe Rayl as a non-custodial client for external wallets only. They don't mention the built-in pocket, the device-held key, or Breez. | PR-21 | Resolved in `distribution/` |
 | O-05 | Android has no screen-capture protection on any screen since `975f45f9`, including Spark recovery-phrase, Blink API-key and NWC URI entry. iOS marks the phrase `privacySensitive()`. This is both a security question and a parity deviation. | PR-11, PR-16 | Decided (D-06): no protection for now; strategy to be found |
 | O-06 | Auto Pay compares the invoice amount with the threshold. Routing fees are not part of the decision. | PR-06 | Became SI-01 (appendix B) |
 | O-08 | A Lightning address with uppercase letters in the user part (`Alice@example.com`) is rejected as unrecognised. `LightningAddress.parse` accepts it, but `DefaultLnurlParser` rejects it. Phone keyboards capitalise the first letter. LUD-16 allows only lowercase; many wallets lowercase instead of rejecting. | PR-14 | Decided (D-06): lowercase. MOB-89 |

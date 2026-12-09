@@ -16,12 +16,6 @@ data class RaylNativeWalletSettingsSnapshot(
     val balance: String,
     /** The pocket could not connect; tapping the balance row retries. */
     val pocketFailed: Boolean,
-    /**
-     * The device cannot read its passkey-derived key; tapping the balance row sets the wallet up
-     * again.
-     */
-    val keyUnreadable: Boolean,
-    val setUpAgainTitle: String,
     val addFundsTitle: String,
     val addFundsBody: String,
     val openInWalletTitle: String,
@@ -39,8 +33,8 @@ data class RaylNativeWalletSettingsSnapshot(
     val invoice: String?,
     val cancelTitle: String,
     /**
-     * This device can't read a key generated without a passkey: only starting a new pocket is a
-     * way out, after a confirmation.
+     * This device can't read the pocket's key: only starting a new pocket is a way out, after a
+     * confirmation.
      */
     val pocketLost: Boolean,
     val startNewPocketTitle: String,
@@ -66,12 +60,9 @@ class RaylNativeWalletSettingsController internal constructor(private val runtim
                 runtime.pocket.status,
                 runtime.funding.state,
                 runtime.paymentCoordinator.isSubmitting,
-                combine(
-                    runtime.hasRecoveryPhrase,
-                    runtime.languageRepository.preference
-                ) { hasRecoveryPhrase, _ -> hasRecoveryPhrase }
-            ) { balance, status, funding, isSubmitting, hasRecoveryPhrase ->
-                snapshot(balance, status, funding, isSubmitting, hasRecoveryPhrase)
+                runtime.languageRepository.preference
+            ) { balance, status, funding, isSubmitting, _ ->
+                snapshot(balance, status, funding, isSubmitting)
             }.collect(onChange)
         }
         return { job.cancel() }
@@ -83,8 +74,6 @@ class RaylNativeWalletSettingsController internal constructor(private val runtim
     fun resetFunding() = runtime.funding.reset()
 
     fun retryPocket() = runtime.retryPocket()
-
-    fun setUpAgain() = runtime.setUpAgain()
 
     fun startNewPocket() = runtime.startNewPocket()
 
@@ -98,18 +87,12 @@ class RaylNativeWalletSettingsController internal constructor(private val runtim
         balance: Long?,
         status: PocketStatus,
         funding: FundingState,
-        isSubmitting: Boolean,
-        hasRecoveryPhrase: Boolean
+        isSubmitting: Boolean
     ) = RaylNativeWalletSettingsSnapshot(
         balanceTitle = text("rayl_balance"),
         balance = when {
-            // Only a passkey can set an unreadable key up again; without one, reading is retried.
-            status == PocketStatus.KeyUnreadable && !hasRecoveryPhrase ->
-                text("rayl_key_unreadable")
-
-            status == PocketStatus.KeyUnreadable -> text("rayl_balance_unavailable")
-
-            status == PocketStatus.Failed -> text("rayl_balance_unavailable")
+            status == PocketStatus.KeyUnreadable || status == PocketStatus.Failed ->
+                text("rayl_balance_unavailable")
 
             balance != null ->
                 currentAmountFormatter().format(DisplayAmount(balance, DisplayCurrency.Satoshi))
@@ -117,8 +100,6 @@ class RaylNativeWalletSettingsController internal constructor(private val runtim
             else -> text("rayl_balance_updating")
         },
         pocketFailed = status == PocketStatus.Failed || status == PocketStatus.KeyUnreadable,
-        keyUnreadable = status == PocketStatus.KeyUnreadable && !hasRecoveryPhrase,
-        setUpAgainTitle = text("rayl_set_up_again"),
         addFundsTitle = text("rayl_add_funds"),
         addFundsBody = text("rayl_add_funds_body"),
         openInWalletTitle = text("rayl_open_in_wallet"),
@@ -141,7 +122,7 @@ class RaylNativeWalletSettingsController internal constructor(private val runtim
         },
         invoice = (funding as? FundingState.Awaiting)?.invoice,
         cancelTitle = text("rayl_cancel"),
-        pocketLost = status == PocketStatus.KeyUnreadable && hasRecoveryPhrase,
+        pocketLost = status == PocketStatus.KeyUnreadable,
         startNewPocketTitle = text("rayl_start_new_pocket"),
         startNewPocketBody = text("rayl_start_new_pocket_body"),
         startNewPocketConfirmTitle = text("rayl_start_new_pocket_confirm"),

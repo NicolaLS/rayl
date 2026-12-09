@@ -20,7 +20,7 @@ technical diagnostics as described under
 [Network requests and third parties](#network-requests-and-third-parties). The only data
 Rayl sends to us is the anonymous usage data described below, which you can
 turn off. The maintainer does not operate a wallet, payment processor, or
-Nostr relay, and never receives your wallet keys, passkey, balance, or payment
+Nostr relay, and never receives your wallet keys, recovery phrase, balance, or payment
 history.
 
 ## Anonymous usage data
@@ -75,17 +75,12 @@ us roughly when you sent it and what it said.
 Rayl stores the following information on your device to provide the features
 you use:
 
-- **Rayl's wallet:** The key of Rayl's wallet is derived from your passkey when
-  you set the wallet up. Rayl keeps a copy of the key on the device, encrypted
-  with the Android Keystore or in the iOS Keychain, so payments don't ask for
-  the passkey. The wallet software (the Breez SDK) keeps the wallet's data on
-  the device, including your balance, payment history, and the invoices you
-  create to receive funds.
-- **Your passkey:** The passkey itself is stored by your password manager (for
-  example Google Password Manager or iCloud Keychain), which may sync it across
-  your devices under its own terms. Rayl receives only the key derived from it.
-  If you set Rayl's wallet up without a passkey, Rayl creates the key on the
-  device and stores it the same way; it is not sent anywhere or backed up.
+- **Rayl's wallet:** Rayl generates a 12-word recovery phrase on your device
+  when you set the wallet up and stores it locally, encrypted with the Android
+  Keystore or in the iOS Keychain; it is not sent anywhere or backed up by
+  Rayl. The wallet software (the Breez SDK) keeps the wallet's data on the
+  device, including your balance, payment history, and the invoices you create
+  to receive funds.
 - **Cards (external wallets):** For each card you add, its Blink API key, NWC
   connection URI, or Spark recovery phrase (and passphrase, if you set one) is
   stored in encrypted app storage on Android or the Keychain on iOS, apart from
@@ -120,10 +115,10 @@ you use:
 
 Android cloud backup and device-to-device transfer are turned off for Rayl's
 data. On iOS, Rayl's Keychain items are device-only: they are never synced or
-restored to another device. The key copy of Rayl's wallet stays in the
-Keychain if you delete the app, so reinstalling Rayl on the same device opens
-the same wallet. Card credentials left in the Keychain by an earlier
-installation are deleted before any wallet is connected.
+restored to another device. The key of Rayl's wallet stays in the Keychain if
+you delete the app, so reinstalling Rayl on the same device opens the same
+wallet. Card credentials left in the Keychain by an earlier installation are
+deleted before any wallet is connected.
 
 ## Network requests and third parties
 
@@ -139,13 +134,6 @@ under its own terms and privacy policy.
   addresses. Breez may keep an encrypted copy of wallet data so the wallet
   stays the same across devices and apps that open it. Payments through Spark
   should not be considered private.
-- **Passkey setup and login:** Creating or using the passkey of Rayl's wallet
-  goes through your device's operating system and password manager. Release
-  builds use Breez's shared passkey domain (keys.breez.technology). The names
-  of the wallet accounts on your passkey (such as "Rayl") are stored on Nostr
-  relays through Breez, so that Rayl, and other apps that use Breez passkey
-  login with the same passkey, can offer them again. Rayl adds no personal
-  details to them.
 - **Blink:** When you use Blink, Rayl sends your API key and requests to
   retrieve wallet details, import Blink contacts, and submit or check payments.
   Blink processes your account under its
@@ -200,16 +188,14 @@ route them, and on-chain transactions are public and permanent.
   your account at the provider or revoke a Blink API key or NWC connection; use
   the provider's controls for that.
 - **Rayl's wallet:** Rayl does not offer to delete Rayl's wallet from within the
-  app, except to start a new one when the device can no longer read the key of
-  a wallet set up without a passkey. On Android, clearing Rayl's storage or
-  uninstalling Rayl deletes the key copy and wallet data from the device. On
-  iOS, deleting the app deletes the wallet data, while the key copy stays in
-  the device's Keychain until the device is erased. In both cases the funds
-  stay in the wallet, and your passkey opens it again. If you delete the
-  passkey as well, nobody can open the wallet or recover its funds. A wallet
-  set up without a passkey can only be opened again with its recovery phrase,
-  shown on Rayl's page in Settings → Wallets, once its key copy is
-  deleted.
+  app, except to start a new one when the device can no longer read its key. On
+  Android, clearing Rayl's storage or uninstalling Rayl deletes the key and
+  wallet data from the device. On iOS, deleting the app deletes the wallet data,
+  while the key stays in the device's Keychain until the device is erased. In
+  either case, once the key is removed from the device, the wallet can only be
+  opened again with its recovery phrase (shown on Rayl's page in Settings →
+  Wallets); without that phrase, nobody can open the wallet or recover its
+  funds.
 - **Contacts and widgets:** Delete them in the Hub. Removing the last PPQ.AI
   widget deletes the stored API key from the device; it does not revoke the
   key at ppq.ai.
@@ -219,9 +205,8 @@ route them, and on-chain transactions are public and permanent.
 Because the usage data is anonymous, we cannot tell which records came from
 you, so we hold no data about you and usually have nothing to access, correct,
 or delete. You can still contact us with any request or question. For data held
-by Breez, Blink, your password manager, or another service, contact that
-service. Data recorded on Bitcoin, Spark, or Nostr networks cannot be deleted
-by us.
+by Breez, Blink, or another service, contact that service. Data recorded on
+Bitcoin, Spark, or Nostr networks cannot be deleted by us.
 
 ## Children
 

@@ -36,42 +36,12 @@ class RaylWalletExitTest {
     }
 
     @Test
-    fun settingUpAgainErasesTheKeyOnlyWhenItCannotBeRead() = runTest {
-        // In every build, the one way to replace a key copy is when the device can't read it.
+    fun aNewPocketIsStartedOnlyWhenTheKeyCannotBeRead() = runTest {
         val readable = FakePocket(keyUnreadable = false)
-        exit(readable).setUpAgain()
+        exit(readable).startNewPocket()
         assertEquals(emptyList(), readable.calls)
 
-        val unreadable = FakePocket(keyUnreadable = true)
-        exit(unreadable).setUpAgain()
-        assertEquals(listOf("stop session", "erase"), unreadable.calls)
-    }
-
-    @Test
-    fun aKeyGeneratedWithoutAPasskeyIsNeverErasedToSetUpAgain() = runTest {
-        // No passkey could derive that wallet again: erasing its unreadable key would lose the
-        // funds for good, while a later read may still succeed.
-        val pocket = FakePocket(keyUnreadable = true, withoutPasskey = true)
-        val exit = exit(pocket)
-
-        exit.setUpAgain()
-
-        assertEquals(RaylExit.None, exit.state.value)
-        assertEquals(emptyList(), pocket.calls)
-    }
-
-    @Test
-    fun aNewPocketIsStartedOnlyForAnUnreadableKeyWithoutAPasskey() = runTest {
-        // Its only copy goes: never for a readable key, nor for one a passkey can derive again.
-        listOf(
-            FakePocket(keyUnreadable = false, withoutPasskey = true),
-            FakePocket(keyUnreadable = true, withoutPasskey = false)
-        ).forEach { pocket ->
-            exit(pocket).startNewPocket()
-            assertEquals(emptyList(), pocket.calls)
-        }
-
-        val lost = FakePocket(keyUnreadable = true, withoutPasskey = true)
+        val lost = FakePocket(keyUnreadable = true)
         val exit = exit(lost)
         exit.startNewPocket()
 
@@ -87,7 +57,7 @@ class RaylWalletExitTest {
 
         assertFalse(exit.useWallet("nwc"))
         exit.erase()
-        exit.setUpAgain()
+        exit.startNewPocket()
 
         assertEquals(RaylExit.None, exit.state.value)
         assertEquals(emptyList(), pocket.calls)
@@ -130,7 +100,6 @@ class RaylWalletExitTest {
         scope = backgroundScope,
         canErase = canErase,
         keyUnreadable = { pocket.keyUnreadable },
-        withoutPasskey = { pocket.withoutPasskey },
         isBusy = { busy },
         stopSession = { pocket.calls += "stop session" },
         closePocket = {
@@ -146,7 +115,6 @@ class RaylWalletExitTest {
 
 private class FakePocket(
     val keyUnreadable: Boolean = false,
-    val withoutPasskey: Boolean = false,
     var eraseSucceeds: Boolean = true,
     val closing: CompletableDeferred<Unit>? = null
 ) {

@@ -61,7 +61,7 @@ private func makeRaylShellAdapter(_ experience: RaylIosExperience) -> NativeShel
                 )
             )
         },
-        // Rayl's wallet terms and passkey setup, or a failed exit.
+        // Rayl's wallet terms and key setup, or a failed exit.
         nativeOnboardingView: {
             AnyView(RaylOnboardingStageView(experience: experience))
         }
@@ -146,133 +146,19 @@ private struct RaylOnboardingView: View {
                     hasAgreed: snapshot.hasAgreed,
                     isWorking: snapshot.isWorking,
                     message: snapshot.message,
-                    secondaryActionTitle: snapshot.withoutPasskeyTitle,
                     privacyTitle: snapshot.privacyTitle,
                     privacyPolicyUrl: snapshot.privacyPolicyUrl,
                     termsTitle: snapshot.termsTitle,
                     termsUrl: snapshot.termsUrl,
                     onAgreementChanged: model.controller.setAgreement,
-                    action: model.controller.accept,
-                    secondaryAction: model.controller.continueWithoutPasskey
+                    action: model.controller.accept
                 )
-            case "accounts":
-                RaylAccountsView(snapshot: snapshot, controller: model.controller)
             default:
                 ProgressView()
             }
         } else {
             ProgressView()
         }
-    }
-}
-
-/// The passkey already holds accounts, maybe from other apps: share one, or start Rayl's own.
-private struct RaylAccountsView: View {
-    let snapshot: RaylNativeOnboardingSnapshot
-    let controller: RaylNativeOnboardingController
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(snapshot.accounts, id: \.self) { account in
-                        RaylOnboardingRow(title: account, subtitle: nil) {
-                            controller.choose(account: account)
-                        }
-                        .disabled(snapshot.isWorking)
-                        .accessibilityIdentifier("rayl_account_\(account)")
-                    }
-                    if let newAccountTitle = snapshot.newAccountTitle {
-                        Button {
-                            controller.createAccount()
-                        } label: {
-                            Label(newAccountTitle, systemImage: "plus")
-                        }
-                        .disabled(snapshot.isWorking)
-                        .accessibilityIdentifier("rayl_account_new")
-                    }
-                } header: {
-                    Text(snapshot.accountsBody)
-                        .textCase(nil)
-                } footer: {
-                    if snapshot.isWorking {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                    } else if let message = snapshot.message {
-                        Text(message)
-                            .foregroundStyle(.red)
-                    }
-                }
-            }
-            .navigationTitle(snapshot.accountsTitle)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        controller.back()
-                    } label: {
-                        Image(systemName: "chevron.backward")
-                    }
-                    .disabled(snapshot.isWorking)
-                }
-            }
-        }
-    }
-}
-
-private struct RaylOnboardingRow: View {
-    private var hasBadge: Bool {
-        if case .none = badge { return false }
-        return true
-    }
-
-    let title: String
-    let subtitle: String?
-    var badge: Badge = .none
-    let action: () -> Void
-
-    enum Badge {
-        case none
-        /// The app's `wallet_<id>` image for the wallet, or else the title's initial.
-        case wallet(id: String)
-    }
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                if case .wallet(let id) = badge {
-                    if let icon = UIImage(named: "wallet_\(id)") {
-                        Image(uiImage: icon)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 44, height: 44)
-                            .accessibilityHidden(true)
-                    } else {
-                        Text(String(title.prefix(1)))
-                            .font(.headline)
-                            .foregroundStyle(.tint)
-                            .frame(width: 44, height: 44)
-                            .background(Color.accentColor.opacity(0.12), in: Circle())
-                            .accessibilityHidden(true)
-                    }
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .foregroundStyle(.primary)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.vertical, hasBadge ? 8 : 0)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -399,9 +285,7 @@ private struct RaylWalletSettingsActions: View {
 
     @ViewBuilder
     private func balanceRow(_ snapshot: RaylNativeWalletSettingsSnapshot) -> some View {
-        if snapshot.keyUnreadable {
-            Button { model.controller.setUpAgain() } label: { balance(snapshot) }
-        } else if snapshot.pocketFailed {
+        if snapshot.pocketFailed {
             Button { model.controller.retryPocket() } label: { balance(snapshot) }
         } else {
             Button { model.controller.addFunds() } label: { balance(snapshot) }
@@ -414,9 +298,7 @@ private struct RaylWalletSettingsActions: View {
         NativeWalletBalanceLabel(
             title: snapshot.balanceTitle,
             balance: snapshot.balance,
-            action: snapshot.keyUnreadable
-                ? snapshot.setUpAgainTitle
-                : (snapshot.pocketFailed ? snapshot.retryTitle : snapshot.addFundsTitle),
+            action: snapshot.pocketFailed ? snapshot.retryTitle : snapshot.addFundsTitle,
             enabled: true
         )
     }

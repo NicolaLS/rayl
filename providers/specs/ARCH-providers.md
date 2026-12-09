@@ -37,10 +37,8 @@ experience.
 The Rayl provider is Rayl's built-in wallet rather than a connection: hosts mount
 it whenever no card pays. It also runs on `feature/payment-flow`. Its
 [`integration/pocket`](../rayl/integration/pocket) owns an app-owned Spark wallet
-through the Breez SDK: it derives the pocket key from a passkey with Breez
-passkey login, or generates it on the device when the user continues without a
-passkey or the device lacks passkey support, keeps a copy in
-device-only platform storage, quotes and pays
+through the Breez SDK: it generates a 12-word recovery phrase on the device,
+keeps it in device-only platform storage, quotes and pays
 invoices, and creates funding invoices. It shares no code with the Spark provider, and its key outlives the
 provider session as defined by
 [SPEC-wallet-lifecycle](../../specs/SPEC-wallet-lifecycle.md).

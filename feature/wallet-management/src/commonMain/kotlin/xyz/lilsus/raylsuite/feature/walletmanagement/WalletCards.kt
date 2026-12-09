@@ -79,8 +79,8 @@ interface WalletCardsHost {
     fun rename(id: String, name: String)
 
     /**
-     * The recovery phrase the wallet [id] shows, readable without its session: only a pocket set
-     * up without a passkey has one. `null` when there is none.
+     * The recovery phrase the wallet [id] shows, readable without its session: only the pocket
+     * has one. `null` when there is none.
      */
     suspend fun recoveryPhrase(id: String): String?
 

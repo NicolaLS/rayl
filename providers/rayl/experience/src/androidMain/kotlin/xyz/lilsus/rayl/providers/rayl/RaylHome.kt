@@ -164,33 +164,19 @@ private fun RaylSettingsTab(runtime: RaylRuntime, cards: WalletCardsHost) {
 private fun RaylBalanceRow(runtime: RaylRuntime) {
     val balance by runtime.pocket.balanceSats.collectAsStateWithLifecycle()
     val status by runtime.pocket.status.collectAsStateWithLifecycle()
-    val hasRecoveryPhrase by runtime.hasRecoveryPhrase.collectAsStateWithLifecycle()
-    // Only a passkey can set an unreadable key up again; without one, reading is retried.
-    val unreadable = status == PocketStatus.KeyUnreadable && !hasRecoveryPhrase
     val failed = status == PocketStatus.Failed || status == PocketStatus.KeyUnreadable
     val formatter = rememberAmountFormatter()
     RaylFundingSheet(runtime.funding)
     WalletBalanceRow(
         balance = when {
-            unreadable -> stringResource(R.string.rayl_key_unreadable)
-
             failed -> stringResource(R.string.rayl_balance_unavailable)
 
             else ->
                 balance?.let { formatter.format(DisplayAmount(it, DisplayCurrency.Satoshi)) }
                     ?: stringResource(R.string.rayl_balance_updating)
         },
-        balanceMaxLines = if (unreadable) 2 else 1,
-        action = when {
-            unreadable -> stringResource(R.string.rayl_set_up_again)
-            failed -> stringResource(R.string.rayl_retry)
-            else -> null
-        },
-        onAddFunds = when {
-            unreadable -> runtime::setUpAgain
-            failed -> runtime::retryPocket
-            else -> runtime.funding::request
-        }
+        action = if (failed) stringResource(R.string.rayl_retry) else null,
+        onAddFunds = if (failed) runtime::retryPocket else runtime.funding::request
     )
 }
 
@@ -198,12 +184,10 @@ private fun RaylBalanceRow(runtime: RaylRuntime) {
 @Composable
 private fun RaylSettingsActions(runtime: RaylRuntime) {
     val status by runtime.pocket.status.collectAsStateWithLifecycle()
-    val hasRecoveryPhrase by runtime.hasRecoveryPhrase.collectAsStateWithLifecycle()
     val isSubmitting by runtime.paymentCoordinator.isSubmitting.collectAsStateWithLifecycle()
     var confirmsErase by rememberSaveable { mutableStateOf(false) }
     var confirmsNewPocket by rememberSaveable { mutableStateOf(false) }
-    // Without a passkey, an unreadable key has no other copy: only a new pocket is a way out.
-    val lost = status == PocketStatus.KeyUnreadable && hasRecoveryPhrase
+    val lost = status == PocketStatus.KeyUnreadable
 
     Column(verticalArrangement = Arrangement.spacedBy(AppSettingsRowDefaults.RowSpacing)) {
         if (lost) {

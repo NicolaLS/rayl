@@ -9,7 +9,7 @@ The protocol also verifies the stub assumptions the host tests rely on
 
 ## Setup
 
-- Dedicated test wallets, funded once: Rayl's wallet (passkey on a test phone), a Blink
+- Dedicated test wallets, funded once: Rayl's wallet (on a test phone), a Blink
   account (API key with receive and send), an NWC wallet (e.g. Alby Hub), a Spark wallet
   (test recovery phrase). Each holds about 300 sats.
 - Payments go between these wallets wherever possible, so only routing fees are spent.
@@ -31,7 +31,7 @@ The protocol also verifies the stub assumptions the host tests rely on
 | # | Step | Expected | Verifies |
 |---|---|---|---|
 | MN-7 | Spark: remove the wallet, re-import the same phrase | Same balance (L13) | A4 |
-| MN-8 | Use Blink, then go back to Rayl's wallet | Same balance, no passkey prompt | P5, P7 |
+| MN-8 | Use Blink, then go back to Rayl's wallet | Same balance | P5, P7 |
 
 ## Record
 
