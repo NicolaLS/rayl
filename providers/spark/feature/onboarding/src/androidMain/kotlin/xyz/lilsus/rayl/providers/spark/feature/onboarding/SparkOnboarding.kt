@@ -50,7 +50,9 @@ fun NavGraphBuilder.sparkOnboarding(
             onContinue = {
                 if (state.hasAgreed) onWalletConnected()
             },
-            onBack = onCancel
+            onBack = onCancel,
+            privacyPolicyUrl = privacyPolicyUrl,
+            termsUrl = termsUrl
         )
     }
     composable<SparkOnboardingDestination.AddWallet> {

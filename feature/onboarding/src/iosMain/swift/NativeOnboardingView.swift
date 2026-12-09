@@ -234,6 +234,10 @@ struct NativeOnboardingAgreementView: View {
     let isWorking: Bool
     let message: String?
     let secondaryActionTitle: String?
+    let privacyTitle: String
+    let privacyPolicyUrl: String?
+    let termsTitle: String
+    let termsUrl: String?
     let onAgreementChanged: (Bool) -> Void
     let action: () -> Void
     let secondaryAction: () -> Void
@@ -248,6 +252,10 @@ struct NativeOnboardingAgreementView: View {
         isWorking: Bool = false,
         message: String? = nil,
         secondaryActionTitle: String? = nil,
+        privacyTitle: String = "",
+        privacyPolicyUrl: String? = nil,
+        termsTitle: String = "",
+        termsUrl: String? = nil,
         onAgreementChanged: @escaping (Bool) -> Void,
         action: @escaping () -> Void,
         secondaryAction: @escaping () -> Void = {}
@@ -260,6 +268,10 @@ struct NativeOnboardingAgreementView: View {
         self.isWorking = isWorking
         self.message = message
         self.secondaryActionTitle = secondaryActionTitle
+        self.privacyTitle = privacyTitle
+        self.privacyPolicyUrl = privacyPolicyUrl
+        self.termsTitle = termsTitle
+        self.termsUrl = termsUrl
         self.onAgreementChanged = onAgreementChanged
         self.action = action
         self.secondaryAction = secondaryAction
@@ -304,12 +316,26 @@ struct NativeOnboardingAgreementView: View {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 44)
             } else {
-                NativeOnboardingPrimaryButton(title: actionTitle, action: action)
-                    .disabled(!hasAgreed)
-                if let secondaryActionTitle {
-                    Button(secondaryActionTitle, action: secondaryAction)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                VStack(spacing: 12) {
+                    NativeOnboardingPrimaryButton(title: actionTitle, action: action)
                         .disabled(!hasAgreed)
+                    if let secondaryActionTitle {
+                        Button(secondaryActionTitle, action: secondaryAction)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .disabled(!hasAgreed)
+                    }
+                    if privacyPolicyUrl != nil || termsUrl != nil {
+                        HStack(spacing: 20) {
+                            if let value = privacyPolicyUrl, let url = URL(string: value) {
+                                Link(privacyTitle, destination: url)
+                            }
+                            if let value = termsUrl, let url = URL(string: value) {
+                                Link(termsTitle, destination: url)
+                            }
+                        }
+                        .font(.footnote)
+                        .tint(.secondary)
+                    }
                 }
             }
         }

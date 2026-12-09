@@ -19,10 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import xyz.lilsus.raylsuite.core.ui.R as UiR
 import xyz.lilsus.raylsuite.core.ui.components.AppPrimaryButton
 import xyz.lilsus.raylsuite.feature.onboarding.R
 
@@ -39,7 +41,9 @@ fun AgreementScreen(
     message: String? = null,
     /** A second way to continue, shown under the primary one. */
     secondaryAction: String? = null,
-    onSecondaryAction: () -> Unit = {}
+    onSecondaryAction: () -> Unit = {},
+    privacyPolicyUrl: String? = null,
+    termsUrl: String? = null
 ) {
     OnboardingScaffold(onBack = onBack) {
         Column(
@@ -94,22 +98,57 @@ fun AgreementScreen(
                 )
             }
 
-            AppPrimaryButton(
-                text = stringResource(R.string.onboarding_agreement_continue),
-                onClick = onContinue,
-                enabled = hasAgreed && !isWorking,
-                isWorking = isWorking,
-                modifier = Modifier.testTag(OnboardingTestTags.AGREEMENT_CONTINUE)
-            )
-            secondaryAction?.let {
-                TextButton(
-                    onClick = onSecondaryAction,
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AppPrimaryButton(
+                    text = stringResource(R.string.onboarding_agreement_continue),
+                    onClick = onContinue,
                     enabled = hasAgreed && !isWorking,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(OnboardingTestTags.AGREEMENT_SECONDARY)
-                ) { Text(it) }
+                    isWorking = isWorking,
+                    modifier = Modifier.testTag(OnboardingTestTags.AGREEMENT_CONTINUE)
+                )
+                secondaryAction?.let {
+                    TextButton(
+                        onClick = onSecondaryAction,
+                        enabled = hasAgreed && !isWorking,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(OnboardingTestTags.AGREEMENT_SECONDARY)
+                    ) { Text(it) }
+                }
+                if (privacyPolicyUrl != null || termsUrl != null) {
+                    val uriHandler = LocalUriHandler.current
+                    Row(
+                        modifier = Modifier.heightIn(min = 24.dp),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        privacyPolicyUrl?.let { url ->
+                            AgreementLegalLink(stringResource(UiR.string.credential_privacy)) {
+                                uriHandler.openUri(url)
+                            }
+                        }
+                        termsUrl?.let { url ->
+                            AgreementLegalLink(stringResource(UiR.string.credential_terms)) {
+                                uriHandler.openUri(url)
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun AgreementLegalLink(title: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

@@ -74,7 +74,9 @@ fun NavGraphBuilder.nwcOnboarding(
                     onWalletConnected()
                 }
             },
-            onBack = onCancel.takeIf { connection == null }
+            onBack = onCancel.takeIf { connection == null },
+            privacyPolicyUrl = privacyPolicyUrl,
+            termsUrl = termsUrl
         )
     }
     composable<NwcOnboardingDestination.AddWallet> {

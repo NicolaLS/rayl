@@ -66,6 +66,10 @@ struct BlinkNativeOnboardingView: View {
                 checkboxTitle: snapshot.agreementCheckboxTitle,
                 actionTitle: snapshot.agreementNextTitle,
                 hasAgreed: snapshot.hasAgreed,
+                privacyTitle: snapshot.privacyTitle,
+                privacyPolicyUrl: snapshot.privacyPolicyUrl,
+                termsTitle: snapshot.termsTitle,
+                termsUrl: snapshot.termsUrl,
                 onAgreementChanged: model.controller.setAgreement,
                 action: model.controller.continueAgreement
             )

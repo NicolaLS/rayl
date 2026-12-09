@@ -60,7 +60,9 @@ internal fun RaylOnboarding(runtime: RaylRuntime) {
             message = message,
             secondaryAction = stringResource(R.string.rayl_continue_without_passkey)
                 .takeIf { offersWithoutPasskey },
-            onSecondaryAction = state::continueWithoutPasskey
+            onSecondaryAction = state::continueWithoutPasskey,
+            privacyPolicyUrl = runtime.configuration.legalLinks.privacyPolicyUrl,
+            termsUrl = runtime.configuration.legalLinks.termsUrl
         )
 
         is RaylOnboardingStep.Accounts -> RaylAccounts(

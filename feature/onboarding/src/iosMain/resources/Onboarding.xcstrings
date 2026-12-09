@@ -7,19 +7,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ich verstehe, dass die Nutzung dieser App auf mein eigenes Risiko erfolgt"
+            "value" : "Ich verstehe, dass die Nutzung dieser App auf mein eigenes Risiko erfolgt, und stimme den Nutzungsbedingungen zu"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I understand that using this app is at my own risk"
+            "value" : "I understand that using this app is at my own risk and agree to the Terms of Use"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entiendo que el uso de esta app es bajo mi propio riesgo"
+            "value" : "Entiendo que el uso de esta app es bajo mi propio riesgo y acepto los Términos de uso"
           }
         }
       }

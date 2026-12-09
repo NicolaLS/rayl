@@ -72,6 +72,10 @@ struct NwcNativeOnboardingView: View {
                 checkboxTitle: snapshot.agreementCheckboxTitle,
                 actionTitle: snapshot.agreementNextTitle,
                 hasAgreed: snapshot.hasAgreed,
+                privacyTitle: snapshot.credentialText.privacy,
+                privacyPolicyUrl: snapshot.privacyPolicyUrl,
+                termsTitle: snapshot.credentialText.terms,
+                termsUrl: snapshot.termsUrl,
                 onAgreementChanged: model.controller.setAgreement,
                 action: model.controller.continueAgreement
             )

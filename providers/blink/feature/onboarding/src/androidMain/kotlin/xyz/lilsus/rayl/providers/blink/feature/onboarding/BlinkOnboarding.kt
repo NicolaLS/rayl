@@ -51,7 +51,9 @@ fun BlinkOnboarding(
                 if (state.hasAgreed) onStepChanged(BlinkOnboardingStep.Complete)
             },
             // The wallet is connected by now; Settings is where it is removed.
-            onBack = null
+            onBack = null,
+            privacyPolicyUrl = privacyPolicyUrl,
+            termsUrl = termsUrl
         )
 
         BlinkOnboardingStep.Complete -> Unit

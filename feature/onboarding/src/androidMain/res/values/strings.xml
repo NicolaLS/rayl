@@ -6,6 +6,6 @@
     <string name="onboarding_autopay_hint">You can change this anytime in Settings.</string>
     <string name="onboarding_autopay_continue">Continue</string>
     <string name="onboarding_agreement_title">Before you begin</string>
-    <string name="onboarding_agreement_checkbox">I understand that using this app is at my own risk</string>
+    <string name="onboarding_agreement_checkbox">I understand that using this app is at my own risk and agree to the Terms of Use</string>
     <string name="onboarding_agreement_continue">Continue</string>
 </resources>

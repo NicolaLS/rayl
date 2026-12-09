@@ -147,6 +147,10 @@ private struct RaylOnboardingView: View {
                     isWorking: snapshot.isWorking,
                     message: snapshot.message,
                     secondaryActionTitle: snapshot.withoutPasskeyTitle,
+                    privacyTitle: snapshot.privacyTitle,
+                    privacyPolicyUrl: snapshot.privacyPolicyUrl,
+                    termsTitle: snapshot.termsTitle,
+                    termsUrl: snapshot.termsUrl,
                     onAgreementChanged: model.controller.setAgreement,
                     action: model.controller.accept,
                     secondaryAction: model.controller.continueWithoutPasskey
