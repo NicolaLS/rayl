@@ -79,7 +79,7 @@ internal class AndroidPocketKeyStore(
                 updateAAD(associatedData)
             }
             val phrase = cipher.doFinal(bytes, IV_SIZE, bytes.size - IV_SIZE).decodeToString()
-            PocketKeyLoad.Present(PocketKey(phrase))
+            PocketKeyLoad.Present(PocketKey.fromStored(phrase))
         } catch (_: Exception) {
             PocketKeyLoad.Unavailable
         }

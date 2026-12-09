@@ -83,6 +83,15 @@ class RaylPocketTest {
     }
 
     @Test
+    fun stripsLegacyWithoutPasskeyPrefixWhenLoadingStoredKeys() {
+        val phrase =
+            "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+
+        assertEquals(phrase, PocketKey.fromStored("without-passkey:$phrase").phrase)
+        assertEquals(phrase, PocketKey.fromStored(phrase).phrase)
+    }
+
+    @Test
     fun showsItsRecoveryPhraseWhenReadable() = runTest {
         val present = pocket(FakeKeyStore(PocketKey("generated")), FakeConnector())
         val absent = pocket(FakeKeyStore(), FakeConnector())

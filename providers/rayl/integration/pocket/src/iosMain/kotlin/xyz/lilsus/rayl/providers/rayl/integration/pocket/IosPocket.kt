@@ -107,7 +107,7 @@ private class IosPocketKeyStore(private val network: String) : PocketKeyStore {
                     if (phrase == null) {
                         PocketKeyLoad.Unavailable
                     } else {
-                        PocketKeyLoad.Present(PocketKey(phrase))
+                        PocketKeyLoad.Present(PocketKey.fromStored(phrase))
                     }
                 }
 

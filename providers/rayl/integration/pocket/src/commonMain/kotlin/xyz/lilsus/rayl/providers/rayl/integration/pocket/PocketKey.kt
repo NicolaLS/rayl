@@ -7,6 +7,14 @@ package xyz.lilsus.rayl.providers.rayl.integration.pocket
  */
 class PocketKey internal constructor(internal val phrase: String) {
     override fun toString(): String = "PocketKey(<redacted>)"
+
+    internal companion object {
+        // Older releases prefixed device-generated phrases to distinguish them from passkey-derived ones.
+        private const val LEGACY_WITHOUT_PASSKEY_PREFIX = "without-passkey:"
+
+        fun fromStored(stored: String): PocketKey =
+            PocketKey(stored.removePrefix(LEGACY_WITHOUT_PASSKEY_PREFIX))
+    }
 }
 
 internal sealed interface PocketKeyLoad {

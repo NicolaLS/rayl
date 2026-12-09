@@ -45,6 +45,14 @@ class AndroidPocketKeyStoreTest {
     }
 
     @Test
+    fun aLegacyWithoutPasskeyPrefixedKeyIsLoadedWithoutThePrefix() = runTest {
+        assertTrue(store().add(PocketKey("without-passkey:$PHRASE")))
+
+        val loaded = assertIs<PocketKeyLoad.Present>(store().load())
+        assertEquals(PHRASE, loaded.key.phrase)
+    }
+
+    @Test
     fun anExistingKeyIsNeverReplaced() = runTest {
         store().add(PocketKey(PHRASE))
 
